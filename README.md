@@ -1,1 +1,51 @@
-# poha-releases
+# Poha (beta)
+
+Poha takes notes for your meetings on Windows: it records the call, writes the transcript, a summary and the action items, and keeps your calendar and tasks in one calm place. The AI runs on your own computer, so there are no API keys, no subscription for the beta, and your meetings never leave your PC.
+
+## Download
+
+Go to **[Releases](https://github.com/danish-hasan1/poha-releases/releases/latest)** and download `Poha-windows-x64-setup.exe`.
+
+**Beta note:** the beta installer is not signed yet, so Windows may show *"Windows protected your PC"*. Click **More info**, then **Run anyway**. Signed installers come with the full launch.
+
+Requirements: Windows 10 or 11 (64-bit), at least 8 GB of memory, and a few GB of free disk space for the speech and notes models Poha downloads on first run.
+
+## Privacy
+
+*Draft for the beta. It will be reviewed before the paid launch.*
+
+Poha is built so that your meetings stay on your computer.
+
+- **Recordings, transcripts, notes, summaries and tasks are stored only on your PC**, in your Windows user folder (`%APPDATA%\Poha`). They are not uploaded anywhere.
+- **The AI runs on your computer.** Speech-to-text and the notes model run locally. No meeting audio or text is sent to an AI service.
+- **No analytics or tracking.** Poha does not collect usage statistics, crash reports or telemetry.
+
+Poha connects to the internet only for these things:
+
+| What | Where it goes | What is sent |
+| --- | --- | --- |
+| Checking for updates | GitHub (this repository) | A normal download request. No meeting data. |
+| Downloading the AI models (first run, and when you pick another model) | Hugging Face | A normal download request. No meeting data. |
+| Your calendar, if you add a calendar link (ICS) | The calendar provider you chose | A request for your calendar file. No meeting data. |
+| Importing from Granola, only if you choose to | Granola | Your Granola sign-in, to read your own notes. |
+
+Copying or downloading a meeting's notes only happens when you click it, and goes where you choose.
+
+**Recording consent:** recording laws differ by country and state, and some require everyone on a call to agree. Tell the people in your meeting that you are taking notes, and follow the rules that apply to you.
+
+**Deleting your data:** delete a meeting in Poha to remove its notes, transcript and recording. To remove everything, uninstall Poha and delete the `%APPDATA%\Poha` folder.
+
+## Tester terms
+
+*Draft for the beta.*
+
+- Poha is beta software, provided free for testing, as is, without warranty. It may have bugs; keep anything important backed up.
+- Please send problems and ideas with **Send feedback** in the app (bottom-left menu).
+- Don't share the installer outside the testing group without asking first.
+- You are responsible for following the recording-consent rules that apply to your meetings.
+
+## Open source
+
+Poha is based on [Yogurt](https://github.com/FrigadeHQ/yogurt) by Frigade, used under the MIT License. Poha is an independent project and is not affiliated with or endorsed by Frigade. Third-party licenses ship inside the app (`resources/licenses`).
+
+Contact: Danish
