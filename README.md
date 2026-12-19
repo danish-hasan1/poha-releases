@@ -4,6 +4,8 @@ Poha takes notes for your meetings on Windows: it records the call, writes the t
 
 ## Download
 
+The beta needs a **passkey**: each one starts Poha on one computer for 30 days from its first use. Ask Danish for yours.
+
 Go to **[Releases](https://github.com/danish-hasan1/poha-releases/releases/latest)** and download `Poha-windows-x64-setup.exe`.
 
 **Beta note:** the beta installer is not signed yet, so Windows may show *"Windows protected your PC"*. Click **More info**, then **Run anyway**. Signed installers come with the full launch.
@@ -24,6 +26,7 @@ Poha connects to the internet only for these things:
 
 | What | Where it goes | What is sent |
 | --- | --- | --- |
+| Checking your beta passkey | Poha's beta server (Supabase) | Your passkey, a random ID for this computer (a one-way hash), its name, the Poha version. No meeting data. |
 | Checking for updates | GitHub (this repository) | A normal download request. No meeting data. |
 | Downloading the AI models (first run, and when you pick another model) | Hugging Face | A normal download request. No meeting data. |
 | Your calendar, if you add a calendar link (ICS) | The calendar provider you chose | A request for your calendar file. No meeting data. |

@@ -211,7 +211,7 @@ footer nav { display: flex; gap: 20px; font-weight: 600; } footer nav a { color:
         </a>
         <a class="btn btn-quiet" href="#how">See how it works</a>
       </div>
-      <p class="fine js-download-note">Free during the beta. Windows 10 or 11, 64-bit, 8 GB of memory.</p>
+      <p class="fine js-download-note">Free during the beta, with a passkey from us. Windows 10 or 11, 64-bit, 8 GB of memory.</p>
       <div class="works"><b>Works with</b><span class="chip">Microsoft Teams</span><span class="chip">Google Meet</span><span class="chip">Zoom</span><span class="chip">Webex</span><span class="chip">Outlook and Google calendars</span></div>
 
     </div>
@@ -292,6 +292,7 @@ footer nav { display: flex; gap: 20px; font-weight: 600; } footer nav a { color:
         </div>
         <div class="outside">
           <h3>When Poha goes online, and why</h3>
+          <div class="out"><b>Checking your beta passkey</b><span>Your passkey and a random ID for this computer, now and then. No meeting data.</span></div>
           <div class="out"><b>Checking for updates</b><span>A normal download request to GitHub. No meeting data.</span></div>
           <div class="out"><b>Downloading the AI models</b><span>Once, from Hugging Face, when you first set Poha up.</span></div>
           <div class="out"><b>Reading your calendar</b><span>From your own calendar provider, using the link you added.</span></div>
@@ -311,8 +312,9 @@ footer nav { display: flex; gap: 20px; font-weight: 600; } footer nav a { color:
     <div class="wrap beta">
       <div>
         <h2>Join the beta.</h2>
-        <p class="intro">Poha is free while it’s in beta. Leave your email and we’ll send you the download link and a short guide to get started.</p>
+        <p class="intro">Poha is free while it’s in beta. Leave your email and we’ll send you a passkey, the download link and a short guide to get started.</p>
         <ul class="beta-points">
+          <li>A personal passkey for 30 days of Poha on your computer</li>
           <li>Free for the whole beta</li>
           <li>Send problems and ideas straight from the app</li>
           <li>Your feedback decides what gets built next</li>
@@ -337,6 +339,7 @@ footer nav { display: flex; gap: 20px; font-weight: 600; } footer nav a { color:
     <div class="wrap">
       <h2>Questions</h2>
       <div class="faq">
+        <details><summary>Why do I need a passkey?</summary><p>The beta is invite-only while we make Poha better. Each passkey starts Poha on one computer for 30 days from the day you first use it. Join the list to get one. Your passkey is only used to check that you’re a tester: your meetings never leave your computer.</p></details>
         <details><summary>Is Poha really free?</summary><p>Yes, for the whole beta. A paid plan may come later; beta testers will hear about it first, and nothing you’ve recorded will be locked away.</p></details>
         <details><summary>Does it work with Teams, Google Meet and Zoom?</summary><p>Yes. Poha records the sound of the call on your computer, so it works with any call app, including Teams, Google Meet, Zoom and Webex. There’s no bot joining your meeting.</p></details>
         <details><summary>Do I need a powerful laptop?</summary><p>No graphics card is needed. Poha runs on an ordinary Windows 10 or 11 laptop with 8 GB of memory, and uses your graphics chip when it can to go faster. Notes take a little longer on slower machines.</p></details>
@@ -396,7 +399,7 @@ fetch('https://api.github.com/repos/danish-hasan1/poha-releases/releases/latest'
     const mb = Math.round(asset.size / 1048576)
     document.querySelectorAll('.js-download').forEach(el => { el.href = asset.browser_download_url })
     const note = document.querySelector('.js-download-note')
-    if (note) note.textContent = `Free during the beta. Version ${rel.tag_name.replace(/^v/, '')}, ${mb} MB. Windows 10 or 11, 64-bit, 8 GB of memory.`
+    if (note) note.textContent = `Free during the beta, with a passkey from us. Version ${rel.tag_name.replace(/^v/, '')}, ${mb} MB. Windows 10 or 11, 64-bit, 8 GB of memory.`
   })
   .catch(() => {})
 
