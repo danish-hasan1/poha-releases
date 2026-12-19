@@ -1,0 +1,383 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Poha: private meeting notes for Windows</title>
+<meta name="description" content="Poha records your calls, writes the summary and action items, and keeps your calendar and tasks in one calm place. The AI runs on your own computer, so your meetings never leave it.">
+<meta property="og:title" content="Poha: private meeting notes for Windows">
+<meta property="og:description" content="Notes, minutes and action items after every call, with the AI on your own computer. Free beta for Windows.">
+<meta property="og:image" content="img/og.png">
+<meta property="og:type" content="website">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#7B5CD6">
+<link rel="icon" href="favicon.png">
+<link rel="preload" href="manrope.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+@font-face { font-family: "Manrope"; src: url("manrope.woff2") format("woff2"); font-weight: 200 800; font-display: swap; }
+:root {
+  --paper: #FAF8FE; --mist: #F1ECFB; --lavender: #ECE5FB; --violet: #7B5CD6; --violet-deep: #5B3DB8;
+  --ink: #1E1A2E; --muted: #5F5878; --line: #E3DCF3; --mint: #2F8A70; --mint-soft: #E1F3EC; --white: #FFFFFF;
+  --measure: 34rem;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } *, *::before, *::after { animation: none !important; transition: none !important; } }
+body { margin: 0; background: var(--paper); color: var(--ink); font: 400 17px/1.6 "Manrope", "Segoe UI", system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
+img { display: block; max-width: 100%; height: auto; }
+a { color: var(--violet-deep); }
+a:focus-visible, button:focus-visible, input:focus-visible, textarea:focus-visible, summary:focus-visible { outline: 3px solid color-mix(in srgb, var(--violet) 55%, transparent); outline-offset: 3px; border-radius: 6px; }
+.wrap { width: min(1160px, 100% - 48px); margin-inline: auto; }
+.skip { position: absolute; left: -999px; } .skip:focus { left: 16px; top: 16px; background: var(--white); padding: 8px 12px; z-index: 10; }
+
+/* nav */
+.nav { position: sticky; top: 0; z-index: 5; background: color-mix(in srgb, var(--paper) 88%, transparent); backdrop-filter: blur(10px); border-bottom: 1px solid transparent; }
+.nav.scrolled { border-bottom-color: var(--line); }
+.nav .wrap { display: flex; align-items: center; gap: 32px; height: 68px; }
+.brand { display: flex; align-items: center; gap: 9px; text-decoration: none; color: var(--ink); font-weight: 800; font-size: 24px; letter-spacing: -0.04em; }
+.nav ul { display: flex; gap: 26px; list-style: none; margin: 0 0 0 auto; padding: 0; font-size: 15px; font-weight: 600; }
+.nav ul a { color: var(--muted); text-decoration: none; } .nav ul a:hover { color: var(--ink); }
+.btn { display: inline-flex; align-items: center; gap: 9px; border: 0; border-radius: 12px; padding: 13px 20px; font: 700 16px/1 "Manrope", sans-serif; text-decoration: none; cursor: pointer; }
+.btn-primary { background: var(--violet); color: var(--white); box-shadow: 0 8px 20px -10px color-mix(in srgb, var(--violet) 80%, transparent); }
+.btn-primary:hover { background: var(--violet-deep); }
+.btn-quiet { background: transparent; color: var(--ink); border: 1.5px solid var(--line); }
+.btn-quiet:hover { border-color: var(--violet); }
+.nav .btn { padding: 10px 16px; font-size: 14.5px; }
+
+/* hero */
+.hero { padding: 72px 0 40px; }
+.hero h1 { margin: 0; font-size: clamp(42px, 6.4vw, 84px); line-height: 0.98; letter-spacing: -0.045em; font-weight: 800; max-width: 14ch; }
+.hero .lede { margin: 26px 0 0; font-size: clamp(18px, 1.6vw, 21px); color: var(--muted); max-width: var(--measure); line-height: 1.55; }
+.hero .actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 32px; }
+.hero .fine { margin: 14px 0 0; font-size: 14px; color: var(--muted); }
+
+/* the signature: a dashed line around what stays on your computer */
+.boundary { position: relative; border: 2px dashed color-mix(in srgb, var(--violet) 45%, transparent); border-radius: 28px; padding: 26px; }
+.boundary-tag { position: absolute; top: -15px; left: 28px; background: var(--paper); padding: 2px 12px; font-size: 14px; font-weight: 700; color: var(--violet-deep); display: inline-flex; align-items: center; gap: 8px; }
+.hero-shot { margin-top: 56px; }
+.window { border-radius: 16px; overflow: hidden; background: var(--white); box-shadow: 0 40px 80px -40px rgba(42, 31, 74, .45), 0 0 0 1px var(--line); }
+
+/* sections */
+section { scroll-margin-top: 80px; }
+.section { padding: 112px 0 0; }
+.section h2, .privacy h2 { margin: 0; font-size: clamp(32px, 4vw, 52px); line-height: 1.04; letter-spacing: -0.035em; font-weight: 800; max-width: 18ch; }
+.section .intro, .privacy .intro { margin: 18px 0 0; color: var(--muted); font-size: 19px; max-width: var(--measure); }
+
+/* how it works: a real sequence */
+.steps { list-style: none; margin: 56px 0 0; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 40px; counter-reset: step; }
+.steps li { counter-increment: step; border-top: 2px solid var(--ink); padding-top: 22px; }
+.steps li::before { content: counter(step); display: block; font-size: 56px; font-weight: 800; letter-spacing: -0.04em; line-height: 1; color: var(--violet); margin-bottom: 18px; }
+.steps h3 { margin: 0 0 8px; font-size: 21px; letter-spacing: -0.02em; }
+.steps p { margin: 0; color: var(--muted); }
+
+/* features: text beside the real screen */
+.feature { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 56px; align-items: center; margin-top: 88px; }
+.feature.flip { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); }
+.feature.flip .feature-text { order: 2; }
+.feature h3 { margin: 0; font-size: clamp(26px, 2.8vw, 36px); line-height: 1.1; letter-spacing: -0.03em; }
+.feature p { margin: 16px 0 0; color: var(--muted); max-width: 30rem; }
+.feature ul { margin: 20px 0 0; padding: 0; list-style: none; display: grid; gap: 10px; }
+.feature li { padding-left: 28px; position: relative; }
+.feature li::before { content: ""; position: absolute; left: 4px; top: .55em; width: 10px; height: 10px; border-radius: 3px; background: var(--violet); transform: rotate(45deg); }
+.feature .window { border-radius: 14px; }
+
+/* privacy */
+.privacy { background: var(--ink); color: #F2F0FA; margin-top: 128px; padding: 104px 0; }
+.privacy h2 { color: var(--white); }
+.privacy .intro { color: #B9B2D0; }
+.privacy-map { margin-top: 56px; display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 40px; align-items: stretch; }
+.privacy .boundary { border-color: color-mix(in srgb, #B49CF5 60%, transparent); padding: 36px 30px 30px; }
+.privacy .boundary-tag { background: var(--ink); color: #C9B8FF; }
+.inside { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px 20px; }
+.inside li { display: flex; gap: 12px; align-items: flex-start; }
+.inside b { display: block; color: var(--white); font-size: 16.5px; }
+.inside span { color: #B9B2D0; font-size: 15px; line-height: 1.45; }
+.dot { flex: none; width: 10px; height: 10px; border-radius: 50%; background: #5FD3B0; margin-top: 8px; }
+.outside { display: flex; flex-direction: column; justify-content: center; gap: 14px; }
+.outside h3 { margin: 0 0 4px; font-size: 16px; color: #C9B8FF; font-weight: 700; }
+.out { border-left: 2px solid #4A4362; padding: 4px 0 4px 18px; }
+.out b { display: block; color: var(--white); font-size: 16px; }
+.out span { color: #B9B2D0; font-size: 15px; }
+.js-dup[hidden] { display: none; }
+.promises { margin: 56px 0 0; padding: 0; list-style: none; display: flex; flex-wrap: wrap; gap: 12px 36px; font-size: 18px; font-weight: 700; color: var(--white); }
+.promises li { display: flex; align-items: center; gap: 10px; }
+
+/* beta */
+.beta { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: 56px; align-items: start; }
+form.signup { background: var(--white); border: 1px solid var(--line); border-radius: 20px; padding: 28px; display: grid; gap: 16px; }
+.signup label { display: grid; gap: 6px; font-weight: 700; font-size: 15px; }
+.signup input, .signup textarea { font: 500 16px/1.4 "Manrope", sans-serif; border: 1.5px solid var(--line); border-radius: 11px; padding: 12px 14px; background: var(--paper); color: var(--ink); }
+.signup input:focus, .signup textarea:focus { border-color: var(--violet); outline: none; box-shadow: 0 0 0 3px color-mix(in srgb, var(--violet) 20%, transparent); }
+.signup .row { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.signup .fine { margin: 0; font-size: 13.5px; color: var(--muted); }
+.signup .status { margin: 0; font-weight: 700; }
+.signup .status.ok { color: var(--mint); } .signup .status.err { color: #A13041; }
+.hp { position: absolute; left: -5000px; }
+.beta-points { margin: 28px 0 0; padding: 0; list-style: none; display: grid; gap: 14px; }
+.beta-points li { display: flex; gap: 12px; } .beta-points li::before { content: ""; flex: none; width: 22px; height: 22px; border-radius: 7px; background: var(--lavender) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%235B3DB8' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12l5 5 9-10'/%3E%3C/svg%3E") center/14px no-repeat; margin-top: 2px; }
+
+/* faq */
+.faq { margin-top: 48px; border-top: 1px solid var(--line); max-width: 52rem; }
+.faq details { border-bottom: 1px solid var(--line); }
+.faq summary { cursor: pointer; list-style: none; padding: 22px 40px 22px 0; font-size: 19px; font-weight: 700; position: relative; letter-spacing: -0.01em; }
+.faq summary::-webkit-details-marker { display: none; }
+.faq summary::after { content: ""; position: absolute; right: 6px; top: 50%; width: 12px; height: 12px; border-right: 2.5px solid var(--violet); border-bottom: 2.5px solid var(--violet); transform: translateY(-70%) rotate(45deg); transition: transform .2s; }
+.faq details[open] summary::after { transform: translateY(-30%) rotate(-135deg); }
+.faq details p { margin: 0 0 22px; color: var(--muted); max-width: 44rem; }
+
+/* closing + footer */
+.closing { margin-top: 120px; padding: 72px 0; text-align: center; background: var(--mist); }
+.closing h2 { margin: 0 auto; font-size: clamp(32px, 4vw, 52px); letter-spacing: -0.035em; line-height: 1.05; font-weight: 800; max-width: 20ch; }
+.closing .actions { display: flex; justify-content: center; gap: 12px; margin-top: 28px; flex-wrap: wrap; }
+footer { padding: 40px 0 56px; font-size: 14px; color: var(--muted); }
+footer .wrap { display: grid; grid-template-columns: 1fr auto; gap: 24px; }
+footer p { margin: 0 0 6px; max-width: 46rem; }
+footer nav { display: flex; gap: 20px; font-weight: 600; } footer nav a { color: var(--muted); }
+
+@media (max-width: 880px) {
+  .nav ul { display: none; } .nav .btn { margin-left: auto; }
+  .steps, .feature, .feature.flip, .privacy-map, .beta, footer .wrap { grid-template-columns: 1fr; }
+  .feature.flip .feature-text { order: 0; }
+  .inside { grid-template-columns: 1fr; }
+  .signup .row { grid-template-columns: 1fr; }
+  .boundary { padding: 16px; border-radius: 20px; }
+  .hero { padding-top: 48px; }
+}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="nav" id="top">
+  <div class="wrap">
+    <a class="brand" href="#top" aria-label="Poha home">
+      <svg width="30" height="30" viewBox="0 0 100 100" aria-hidden="true"><path fill="#7B5CD6" fill-rule="evenodd" d="M20 10 H80 A14 14 0 0 1 94 24 V60 A14 14 0 0 1 80 74 H44 L24 91 V74 H20 A14 14 0 0 1 6 60 V24 A14 14 0 0 1 20 10 Z M26 30 H68 A4 4 0 0 1 68 38 H26 A4 4 0 0 1 26 30 Z M26 46 H50 A4 4 0 0 1 50 54 H26 A4 4 0 0 1 26 46 Z M64 50 A6 6 0 1 0 76 50 A6 6 0 1 0 64 50 Z"/></svg>
+      poha
+    </a>
+    <ul>
+      <li><a href="#how">How it works</a></li>
+      <li><a href="#features">Features</a></li>
+      <li><a href="#privacy">Privacy</a></li>
+      <li><a href="#faq">FAQ</a></li>
+    </ul>
+    <a class="btn btn-primary js-download" href="#beta">Download for Windows</a>
+  </div>
+</header>
+
+<main id="main">
+  <section class="hero">
+    <div class="wrap">
+      <h1>Meeting notes that never leave your laptop.</h1>
+      <p class="lede">Poha listens to your calls, then writes the summary, the minutes and everyone’s action items. Your calendar and tasks sit beside them. The AI runs on your own computer, so nothing is uploaded.</p>
+      <div class="actions">
+        <a class="btn btn-primary js-download" href="#beta">
+          <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M3 5.5l7.5-1v7H3zm0 13l7.5 1v-7H3zm8.5 1.1l9.5 1.4v-8.5h-9.5zm0-15.2v7.1H21V3z"/></svg>
+          <span class="js-download-label">Download for Windows</span>
+        </a>
+        <a class="btn btn-quiet" href="#how">See how it works</a>
+      </div>
+      <p class="fine js-download-note">Free during the beta. Windows 10 or 11, 64-bit, 8 GB of memory.</p>
+
+      <div class="boundary hero-shot">
+        <span class="boundary-tag"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg>Your computer</span>
+        <div class="window"><img src="img/today.webp" width="1360" height="680" alt="Poha’s Today screen: the next meeting with Join and take notes buttons, tasks due today, and today’s calendar."></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="how">
+    <div class="wrap">
+      <h2>From calendar to minutes, without lifting a pen.</h2>
+      <ol class="steps">
+        <li><h3>Connect your calendar</h3><p>Paste the private link of your Outlook or Google calendar. Your meetings appear in Poha with a Join button.</p></li>
+        <li><h3>Join the call</h3><p>A reminder pops up before each meeting. Join with one click and Poha starts listening when the call does, on Teams, Meet, Zoom or Webex.</p></li>
+        <li><h3>Read the notes</h3><p>When the call ends, the summary, decisions and next steps are ready, and the action items are already on your task board.</p></li>
+      </ol>
+    </div>
+  </section>
+
+  <section class="section" id="features">
+    <div class="wrap">
+      <h2>Everything after the meeting, in one place.</h2>
+
+      <div class="feature">
+        <div class="feature-text">
+          <h3>Notes worth reading</h3>
+          <p>A clear summary of what was discussed and decided, with who said what in the transcript. Ask Poha a question about any meeting and it answers from your notes.</p>
+          <ul><li>Summary, decisions and next steps</li><li>Full transcript with speaker names</li><li>Ask questions across all your meetings</li></ul>
+        </div>
+        <div class="window"><img src="img/notes.webp" width="1360" height="760" loading="lazy" alt="A meeting’s notes in Poha: summary sections, and next steps with who does what."></div>
+      </div>
+
+      <div class="feature flip">
+        <div class="feature-text">
+          <h3>Poha Tray: action items that don’t get lost</h3>
+          <p>Every “I’ll send that by Friday” becomes a card. Drag it from This week to To do today, tick it off when it’s done, or open the meeting it came from.</p>
+          <ul><li>Filled in by itself after every meeting</li><li>See your tasks, or everyone’s</li><li>Add your own tasks too</li></ul>
+        </div>
+        <div class="window"><img src="img/tray.webp" width="1360" height="720" loading="lazy" alt="Poha Tray: a task board with To do today, This week, Later and Done columns, each card linked to its meeting."></div>
+      </div>
+
+      <div class="feature">
+        <div class="feature-text">
+          <h3>Your week, one click from every call</h3>
+          <p>See the week’s meetings with who’s invited and where they happen. Join, or join and take notes, straight from Poha.</p>
+          <ul><li>Works with Outlook and Google calendars</li><li>A reminder before each meeting</li><li>Notes linked to the meeting they belong to</li></ul>
+        </div>
+        <div class="window"><img src="img/calendar.webp" width="1360" height="860" loading="lazy" alt="Poha’s Calendar: a week of meetings, each with Join and Take notes buttons."></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="privacy" id="privacy">
+    <div class="wrap">
+      <h2>Your meetings stay on your computer. Really.</h2>
+      <p class="intro">Most note-takers send your calls to a cloud AI. Poha does the work on your laptop instead. There’s no Poha account, and no copy of your meetings anywhere else.</p>
+      <div class="privacy-map">
+        <div class="boundary">
+          <span class="boundary-tag"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg>Stays on your computer</span>
+          <ul class="inside">
+            <li><i class="dot" aria-hidden="true"></i><div><b>Recordings</b><span>Audio of your calls, kept until you delete it</span></div></li>
+            <li><i class="dot" aria-hidden="true"></i><div><b>Transcripts</b><span>Speech-to-text runs on your computer</span></div></li>
+            <li><i class="dot" aria-hidden="true"></i><div><b>Summaries and minutes</b><span>Written by an AI model on your computer</span></div></li>
+            <li><i class="dot" aria-hidden="true"></i><div><b>Tasks</b><span>Your Poha Tray, saved locally</span></div></li>
+            <li><i class="dot" aria-hidden="true"></i><div><b>People and voices</b><span>Names Poha learns to recognise</span></div></li>
+            <li><i class="dot" aria-hidden="true"></i><div><b>Your calendar link</b><span>Saved on your computer only</span></div></li>
+          </ul>
+        </div>
+        <div class="outside">
+          <h3>When Poha goes online, and why</h3>
+          <div class="out"><b>Checking for updates</b><span>A normal download request to GitHub. No meeting data.</span></div>
+          <div class="out"><b>Downloading the AI models</b><span>Once, from Hugging Face, when you first set Poha up.</span></div>
+          <div class="out"><b>Reading your calendar</b><span>From your own calendar provider, using the link you added.</span></div>
+          <div class="out"><b>Sending feedback</b><span>Only what you write, when you press Send. Never your meetings.</span></div>
+          <div class="out"><b>Importing from Granola</b><span>Only if you choose to bring your old notes over.</span></div>
+        </div>
+      </div>
+      <ul class="promises">
+        <li><i class="dot" aria-hidden="true"></i>No account</li>
+        <li><i class="dot" aria-hidden="true"></i>No tracking or analytics</li>
+        <li><i class="dot" aria-hidden="true"></i>No cloud AI</li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="section" id="beta">
+    <div class="wrap beta">
+      <div>
+        <h2>Join the beta.</h2>
+        <p class="intro">Poha is free while it’s in beta. Leave your email and we’ll send you the download link and a short guide to get started.</p>
+        <ul class="beta-points">
+          <li>Free for the whole beta</li>
+          <li>Send problems and ideas straight from the app</li>
+          <li>Your feedback decides what gets built next</li>
+        </ul>
+      </div>
+      <form class="signup" id="signup" novalidate>
+        <div class="row">
+          <label>Name <input name="name" autocomplete="name" maxlength="80"></label>
+          <label>Work email <input name="email" type="email" autocomplete="email" required maxlength="160"></label>
+        </div>
+        <label>What do you do? <input name="role" maxlength="80" placeholder="For example: recruiter, team lead, consultant"></label>
+        <label>Anything else? <textarea name="note" rows="3" maxlength="1000" placeholder="Which call apps you use, how many meetings a day…"></textarea></label>
+        <label class="hp" aria-hidden="true">Website <input name="website" tabindex="-1" autocomplete="off"></label>
+        <p class="fine">We only use your email to send you the beta and updates about Poha. No spam, and you can ask us to remove it any time.</p>
+        <p class="status" role="status" aria-live="polite"></p>
+        <div><button class="btn btn-primary" type="submit">Join the beta</button></div>
+      </form>
+    </div>
+  </section>
+
+  <section class="section" id="faq">
+    <div class="wrap">
+      <h2>Questions</h2>
+      <div class="faq">
+        <details><summary>Is Poha really free?</summary><p>Yes, for the whole beta. A paid plan may come later; beta testers will hear about it first, and nothing you’ve recorded will be locked away.</p></details>
+        <details><summary>Does it work with Teams, Google Meet and Zoom?</summary><p>Yes. Poha records the sound of the call on your computer, so it works with any call app, including Teams, Google Meet, Zoom and Webex. There’s no bot joining your meeting.</p></details>
+        <details><summary>Do I need a powerful laptop?</summary><p>No graphics card is needed. Poha runs on an ordinary Windows 10 or 11 laptop with 8 GB of memory, and uses your graphics chip when it can to go faster. Notes take a little longer on slower machines.</p></details>
+        <details><summary>Which languages does it understand?</summary><p>English works best today, and speech-to-text supports many other languages. Meetings that mix languages may come out less accurate.</p></details>
+        <details><summary>Is it legal to record my meetings?</summary><p>Rules differ by country and state, and some require everyone on a call to agree. Tell people you’re taking notes, and follow the rules where you are.</p></details>
+        <details><summary>Where are my notes stored, and how do I delete them?</summary><p>In your Windows user folder, on your computer only. Delete a meeting in Poha to remove its recording, transcript and notes. Uninstalling Poha and deleting its folder removes everything.</p></details>
+        <details><summary>Is there a Mac or phone version?</summary><p>Not yet. Poha is Windows-only for the beta. Join the list and we’ll tell you if that changes.</p></details>
+        <details><summary>Windows says “Windows protected your PC”. Is that safe?</summary><p>The beta installer isn’t signed yet, so Windows warns about it. Click More info, then Run anyway. Signed installers come with the full launch.</p></details>
+      </div>
+    </div>
+  </section>
+
+  <section class="closing">
+    <div class="wrap">
+      <h2>Spend the meeting in the meeting.</h2>
+      <div class="actions">
+        <a class="btn btn-primary js-download" href="#beta"><span class="js-download-label">Download for Windows</span></a>
+        <a class="btn btn-quiet js-dup" href="#beta">Join the beta</a>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div>
+      <p>Poha is an independent project by Syed Danish Hasan, based on the open-source Yogurt app by Frigade (MIT License). Not affiliated with Frigade.</p>
+      <p>Speech-to-text: Parakeet and Whisper (via whisper.cpp). Speaker recognition: TitaNet (NVIDIA, CC BY 4.0). Notes: open-weight models via llama.cpp.</p>
+      <p>© 2026 Poha</p>
+    </div>
+    <nav aria-label="Footer">
+      <a href="https://github.com/danish-hasan1/poha-releases#privacy">Privacy</a>
+      <a href="https://github.com/danish-hasan1/poha-releases#tester-terms">Tester terms</a>
+      <a href="https://github.com/danish-hasan1/poha-releases/releases">Releases</a>
+    </nav>
+  </div>
+</footer>
+
+<script>
+// sticky nav border once the page scrolls
+const nav = document.querySelector('.nav')
+addEventListener('scroll', () => nav.classList.toggle('scrolled', scrollY > 8), { passive: true })
+
+// Download: the installer of the latest release, if one is out; until then the buttons lead to the beta list
+fetch('https://api.github.com/repos/danish-hasan1/poha-releases/releases/latest', { headers: { Accept: 'application/vnd.github+json' } })
+  .then(r => (r.ok ? r.json() : null))
+  .then(rel => {
+    const asset = rel?.assets?.find(a => /setup\.exe$/i.test(a.name)) ?? rel?.assets?.find(a => /\.exe$/i.test(a.name))
+    if (!asset) {
+      document.querySelectorAll('.js-download-label').forEach(el => { el.textContent = 'Get the beta' })
+      document.querySelectorAll('.nav .js-download').forEach(el => { el.textContent = 'Get the beta' })
+      document.querySelectorAll('.js-dup').forEach(el => { el.hidden = true })
+      const note = document.querySelector('.js-download-note')
+      if (note) note.textContent = 'The first beta build is on its way. Join the list and we’ll email you the download. Windows 10 or 11, 64-bit, 8 GB of memory.'
+      return
+    }
+    const mb = Math.round(asset.size / 1048576)
+    document.querySelectorAll('.js-download').forEach(el => { el.href = asset.browser_download_url })
+    const note = document.querySelector('.js-download-note')
+    if (note) note.textContent = `Free during the beta. Version ${rel.tag_name.replace(/^v/, '')}, ${mb} MB. Windows 10 or 11, 64-bit, 8 GB of memory.`
+  })
+  .catch(() => {})
+
+// Beta sign-up: goes to Poha's private waiting list
+const form = document.getElementById('signup')
+const status = form.querySelector('.status')
+form.addEventListener('submit', async e => {
+  e.preventDefault()
+  const data = Object.fromEntries(new FormData(form))
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(data.email || '')) { status.className = 'status err'; status.textContent = 'Enter your email address so we can send you the download.'; form.email.focus(); return }
+  const button = form.querySelector('button')
+  button.disabled = true; button.textContent = 'Joining…'; status.textContent = ''
+  try {
+    const r = await fetch('https://nzpsponzjfkiofulrxav.supabase.co/functions/v1/beta', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ action: 'poha_signup', source: 'website', ...data }),
+    })
+    const j = await r.json().catch(() => ({}))
+    if (!r.ok || !j.ok) throw new Error(j.reason || 'Something went wrong. Please try again.')
+    form.reset()
+    status.className = 'status ok'; status.textContent = 'You’re on the list. We’ll email you the download link.'
+    button.textContent = 'Joined'
+  } catch (err) {
+    status.className = 'status err'; status.textContent = err.message || 'Couldn’t join right now. Please try again in a minute.'
+    button.disabled = false; button.textContent = 'Join the beta'
+  }
+})
+</script>
+</body>
+</html>
