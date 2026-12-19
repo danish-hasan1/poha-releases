@@ -3,7 +3,7 @@
   "rewrites": [
     {
       "source": "/admin",
-      "destination": "/docs/admin.html"
+      "destination": "/docs/admin"
     },
     {
       "source": "/(.*)",
