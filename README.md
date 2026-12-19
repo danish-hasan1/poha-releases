@@ -4,7 +4,7 @@ Poha takes notes for your meetings on Windows: it records the call, writes the t
 
 ## Download
 
-The beta needs a **passkey**: each one starts Poha on one computer for 30 days from its first use. Ask Danish for yours.
+The beta needs a **passkey**: each one starts Poha on one computer for 90 days from its first use. Ask Danish for yours.
 
 Go to **[Releases](https://github.com/danish-hasan1/poha-releases/releases/latest)** and download `Poha-windows-x64-setup.exe`.
 

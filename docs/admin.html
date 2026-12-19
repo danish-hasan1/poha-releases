@@ -1,0 +1,476 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Poha admin</title>
+<link rel="icon" href="/favicon.png">
+<style>
+@font-face { font-family: "Manrope"; src: url("/manrope.woff2") format("woff2"); font-weight: 200 800; font-display: swap; }
+:root {
+  --paper: #FAF8FE; --mist: #F1ECFB; --lavender: #ECE5FB; --violet: #7B5CD6; --violet-deep: #5B3DB8;
+  --ink: #1E1A2E; --muted: #5F5878; --line: #E3DCF3; --mint: #2F8A70; --mint-soft: #E1F3EC; --white: #FFFFFF;
+  --amber: #8A5A12; --amber-soft: #FBF0DC; --red: #A13041; --red-soft: #FBE6EA;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; font: 500 15px/1.5 "Manrope", system-ui, sans-serif; color: var(--ink); background: var(--paper); }
+button, input, select { font: inherit; color: inherit; }
+a { color: var(--violet-deep); }
+.wrap { max-width: 1240px; margin: 0 auto; padding: 0 24px; }
+.btn { display: inline-flex; align-items: center; gap: 8px; border: 0; border-radius: 10px; padding: 9px 14px; font-weight: 700; font-size: 14px; cursor: pointer; text-decoration: none; white-space: nowrap; }
+.btn-primary { background: var(--violet); color: var(--white); }
+.btn-primary:hover { background: var(--violet-deep); }
+.btn-quiet { background: var(--white); border: 1.5px solid var(--line); }
+.btn-quiet:hover { border-color: var(--violet); }
+.btn-small { padding: 5px 9px; font-size: 13px; border-radius: 8px; }
+.btn-danger { color: var(--red); }
+.btn:disabled { opacity: .55; cursor: default; }
+.btn:focus-visible, input:focus-visible, select:focus-visible, [role=tab]:focus-visible { outline: 3px solid color-mix(in srgb, var(--violet) 45%, transparent); outline-offset: 2px; }
+input, select { border: 1.5px solid var(--line); border-radius: 10px; padding: 9px 12px; background: var(--white); }
+input:focus, select:focus { border-color: var(--violet); outline: none; }
+
+/* sign-in */
+.signin { min-height: 100vh; display: grid; place-items: center; padding: 24px; }
+.signin form { width: min(400px, 100%); background: var(--white); border: 1px solid var(--line); border-radius: 20px; padding: 32px; display: grid; gap: 16px; }
+.signin h1 { margin: 0; font-size: 26px; letter-spacing: -0.03em; }
+.signin p { margin: 0; color: var(--muted); }
+.signin label { display: grid; gap: 6px; font-weight: 700; font-size: 14px; }
+.signin input { padding: 12px 14px; font-size: 16px; }
+.signin .btn { justify-content: center; padding: 12px; font-size: 15px; }
+.err { color: var(--red); font-weight: 700; margin: 0; }
+.wordmark { display: inline-flex; align-items: center; gap: 10px; font-weight: 800; font-size: 19px; letter-spacing: -0.02em; }
+.wordmark img { width: 28px; height: 28px; border-radius: 8px; }
+
+/* dashboard */
+header.top { position: sticky; top: 0; z-index: 5; background: color-mix(in srgb, var(--paper) 92%, transparent); backdrop-filter: blur(8px); border-bottom: 1px solid var(--line); }
+header.top .wrap { display: flex; align-items: center; gap: 14px; height: 64px; }
+header.top .who { margin-left: auto; color: var(--muted); font-size: 14px; }
+.stats { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px; margin: 28px 0 24px; }
+.stat { background: var(--white); border: 1px solid var(--line); border-radius: 16px; padding: 16px 18px; }
+.stat b { display: block; font-size: 30px; font-weight: 800; letter-spacing: -0.03em; line-height: 1.1; font-variant-numeric: tabular-nums; }
+.stat span { color: var(--muted); font-size: 13.5px; }
+.tabs { display: flex; gap: 4px; border-bottom: 1px solid var(--line); margin-bottom: 18px; overflow-x: auto; }
+[role=tab] { border: 0; background: none; padding: 10px 14px; font-weight: 700; color: var(--muted); cursor: pointer; border-bottom: 2.5px solid transparent; margin-bottom: -1px; white-space: nowrap; }
+[role=tab][aria-selected=true] { color: var(--ink); border-bottom-color: var(--violet); }
+[role=tab] .n { font-weight: 600; color: var(--muted); margin-left: 4px; }
+.tools { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-bottom: 14px; }
+.tools input[type=search] { flex: 1 1 260px; max-width: 380px; }
+.tools .spacer { flex: 1; }
+.table { overflow-x: auto; background: var(--white); border: 1px solid var(--line); border-radius: 16px; }
+table { width: 100%; border-collapse: collapse; font-size: 14px; }
+th { text-align: left; font-size: 13px; color: var(--muted); font-weight: 700; padding: 11px 14px; background: var(--mist); position: sticky; top: 0; white-space: nowrap; }
+td { padding: 11px 14px; border-top: 1px solid var(--line); vertical-align: top; }
+tr:hover td { background: color-mix(in srgb, var(--mist) 45%, transparent); }
+td.key { font-weight: 800; letter-spacing: 0.03em; white-space: nowrap; }
+td.num, td.date { white-space: nowrap; font-variant-numeric: tabular-nums; }
+td .sub { display: block; color: var(--muted); font-size: 13px; }
+td.actions { white-space: nowrap; }
+td.actions .btn + .btn { margin-left: 6px; }
+td.msg { min-width: 320px; max-width: 640px; white-space: pre-wrap; }
+.pill { display: inline-block; padding: 3px 9px; border-radius: 999px; font-size: 12.5px; font-weight: 700; white-space: nowrap; }
+.pill.use { background: var(--mint-soft); color: var(--mint); }
+.pill.new { background: var(--mist); color: var(--muted); }
+.pill.ended { background: var(--amber-soft); color: var(--amber); }
+.pill.off { background: var(--red-soft); color: var(--red); }
+.empty { padding: 40px; text-align: center; color: var(--muted); }
+.make { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; background: var(--white); border: 1px solid var(--line); border-radius: 16px; padding: 14px 16px; margin-bottom: 14px; }
+.make b { margin-right: 4px; }
+.make input[name=label] { width: 220px; }
+.make input[name=count] { width: 80px; }
+.made { flex-basis: 100%; margin: 4px 0 0; font-weight: 800; letter-spacing: 0.03em; white-space: pre-wrap; user-select: all; }
+.toast { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); background: var(--ink); color: var(--white); padding: 10px 16px; border-radius: 12px; font-weight: 700; font-size: 14px; }
+.edit-name { width: 180px; padding: 5px 8px; }
+main { padding-bottom: 64px; }
+@media (max-width: 900px) { .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); } header.top .who { display: none; } }
+</style>
+</head>
+<body>
+
+<section class="signin" id="signin" hidden>
+  <form id="signin-form" novalidate>
+    <span class="wordmark"><img src="/img/icon-256.png" alt="">Poha admin</span>
+    <h1>Sign in</h1>
+    <p>Only Poha’s admins can open this page.</p>
+    <label>Email <input name="email" type="email" autocomplete="username" required></label>
+    <label>Password <input name="password" type="password" autocomplete="current-password" required></label>
+    <p class="err" role="alert"></p>
+    <button class="btn btn-primary" type="submit">Sign in</button>
+  </form>
+</section>
+
+<div id="app" hidden>
+  <header class="top">
+    <div class="wrap">
+      <span class="wordmark"><img src="/img/icon-256.png" alt="">Poha admin</span>
+      <span class="who" id="who"></span>
+      <button class="btn btn-quiet" id="refresh" type="button">Refresh</button>
+      <button class="btn btn-quiet" id="signout" type="button">Sign out</button>
+    </div>
+  </header>
+  <main class="wrap">
+    <div class="stats" id="stats"></div>
+    <div class="tabs" role="tablist" id="tabs">
+      <button role="tab" aria-selected="true" data-tab="keys">Passkeys<span class="n"></span></button>
+      <button role="tab" aria-selected="false" data-tab="asks">Passkey requests<span class="n"></span></button>
+      <button role="tab" aria-selected="false" data-tab="requests">Given on the website<span class="n"></span></button>
+      <button role="tab" aria-selected="false" data-tab="feedback">Feedback<span class="n"></span></button>
+      <button role="tab" aria-selected="false" data-tab="signups">Waiting list<span class="n"></span></button>
+    </div>
+
+    <section data-panel="keys">
+      <form class="make" id="make">
+        <b>Make passkeys</b>
+        <input name="label" placeholder="Who they’re for" maxlength="80" aria-label="Who they’re for">
+        <input name="count" type="number" min="1" max="50" value="1" aria-label="How many">
+        <button class="btn btn-primary" type="submit">Make</button>
+        <p class="made" id="made" hidden></p>
+      </form>
+      <div class="tools">
+        <input type="search" id="key-search" placeholder="Search passkey, name, email, computer" aria-label="Search passkeys">
+        <select id="key-filter" aria-label="Show">
+          <option value="all">All passkeys</option>
+          <option value="use">In use</option>
+          <option value="new">Not used yet</option>
+          <option value="ended">Ended</option>
+          <option value="off">Switched off</option>
+          <option value="website">From the website</option>
+          <option value="request">Given on request</option>
+          <option value="manual">Made by you</option>
+        </select>
+        <span class="spacer"></span>
+        <button class="btn btn-quiet" type="button" data-export="keys">Download CSV</button>
+      </div>
+      <div class="table"><table>
+        <thead><tr><th>Passkey</th><th>Person</th><th>Status</th><th>Started</th><th>Ends</th><th>Computer</th><th>From</th><th></th></tr></thead>
+        <tbody id="keys-body"></tbody>
+      </table></div>
+    </section>
+
+    <section data-panel="asks" hidden>
+      <div class="tools">
+        <select id="ask-filter" aria-label="Show">
+          <option value="open">Waiting for you</option>
+          <option value="all">All requests</option>
+          <option value="given">Passkey sent</option>
+          <option value="closed">Closed without a passkey</option>
+        </select>
+        <span class="spacer"></span>
+        <button class="btn btn-quiet" type="button" data-export="asks">Download CSV</button>
+      </div>
+      <div class="table"><table>
+        <thead><tr><th>Asked on</th><th>Person</th><th>Why they need one</th><th>Passkey</th><th></th></tr></thead>
+        <tbody id="ask-body"></tbody>
+      </table></div>
+    </section>
+
+    <section data-panel="requests" hidden>
+      <div class="tools">
+        <input type="search" id="req-search" placeholder="Search name, email, phone, passkey" aria-label="Search requests">
+        <span class="spacer"></span>
+        <button class="btn btn-quiet" type="button" data-export="requests">Download CSV</button>
+      </div>
+      <div class="table"><table>
+        <thead><tr><th>Asked on</th><th>Name</th><th>Email</th><th>Phone</th><th>Passkey</th><th>Status</th></tr></thead>
+        <tbody id="req-body"></tbody>
+      </table></div>
+    </section>
+
+    <section data-panel="feedback" hidden>
+      <div class="tools">
+        <input type="search" id="fb-search" placeholder="Search feedback" aria-label="Search feedback">
+        <span class="spacer"></span>
+        <button class="btn btn-quiet" type="button" data-export="feedback">Download CSV</button>
+      </div>
+      <div class="table"><table>
+        <thead><tr><th>Sent on</th><th>Kind</th><th>Message</th><th>Passkey</th><th>Version</th></tr></thead>
+        <tbody id="fb-body"></tbody>
+      </table></div>
+    </section>
+
+    <section data-panel="signups" hidden>
+      <div class="tools">
+        <span class="spacer"></span>
+        <button class="btn btn-quiet" type="button" data-export="signups">Download CSV</button>
+      </div>
+      <div class="table"><table>
+        <thead><tr><th>Joined on</th><th>Email</th><th>Name</th><th>Role</th><th>Note</th></tr></thead>
+        <tbody id="su-body"></tbody>
+      </table></div>
+    </section>
+  </main>
+</div>
+
+<script>
+const SUPA = 'https://nzpsponzjfkiofulrxav.supabase.co'
+const PUBLISHABLE = 'sb_publishable_BT6dsSFCD8x7JHONC4S62w_43SrOlYL' // public by design: it only lets this page ask Supabase to sign you in
+const API = SUPA + '/functions/v1/beta'
+const $ = s => document.querySelector(s)
+let data = null
+
+// ---- session (kept for this browser tab only)
+const store = {
+  get() { try { return JSON.parse(sessionStorage.getItem('poha-admin') || 'null') } catch (_) { return null } },
+  set(s) { try { s ? sessionStorage.setItem('poha-admin', JSON.stringify(s)) : sessionStorage.removeItem('poha-admin') } catch (_) {} },
+}
+async function auth(grant, body) {
+  const r = await fetch(`${SUPA}/auth/v1/token?grant_type=${grant}`, {
+    method: 'POST', headers: { apikey: PUBLISHABLE, 'Content-Type': 'application/json' }, body: JSON.stringify(body),
+  })
+  const j = await r.json().catch(() => ({}))
+  if (!r.ok || !j.access_token) throw new Error(j.error_description || j.msg || 'Wrong email or password.')
+  const s = { access: j.access_token, refresh: j.refresh_token, until: Date.now() + (j.expires_in - 60) * 1000, email: j.user?.email }
+  store.set(s)
+  return s
+}
+async function session() {
+  let s = store.get()
+  if (!s) return null
+  if (Date.now() > s.until) { try { s = await auth('refresh_token', { refresh_token: s.refresh }) } catch (_) { store.set(null); return null } }
+  return s
+}
+async function call(action, body = {}) {
+  const s = await session()
+  if (!s) { showSignin(); throw new Error('signed out') }
+  const r = await fetch(API, { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Poha-Session': s.access }, body: JSON.stringify({ action, ...body }) })
+  const j = await r.json().catch(() => ({}))
+  if (r.status === 401) { store.set(null); showSignin('This account can’t open the admin page, or the sign-in ran out. Sign in again.'); throw new Error('not admin') }
+  if (!j.ok) throw new Error(j.reason || 'Something went wrong.')
+  return j
+}
+
+// ---- sign-in
+function showSignin(message) {
+  $('#app').hidden = true; $('#signin').hidden = false
+  $('#signin .err').textContent = message || ''
+}
+$('#signin-form').addEventListener('submit', async e => {
+  e.preventDefault()
+  const f = e.target, button = f.querySelector('button')
+  button.disabled = true; f.querySelector('.err').textContent = ''
+  try {
+    await auth('password', { email: f.email.value.trim(), password: f.password.value })
+    f.password.value = ''
+    await load()
+  } catch (err) {
+    if (err.message !== 'not admin') f.querySelector('.err').textContent = /invalid/i.test(err.message) ? 'Wrong email or password.' : err.message
+  } finally { button.disabled = false }
+})
+$('#signout').addEventListener('click', async () => {
+  const s = store.get()
+  if (s) fetch(SUPA + '/auth/v1/logout', { method: 'POST', headers: { apikey: PUBLISHABLE, Authorization: 'Bearer ' + s.access } }).catch(() => {})
+  store.set(null); data = null; showSignin()
+})
+
+// ---- helpers
+function el(tag, props = {}, ...kids) {
+  const n = document.createElement(tag)
+  for (const [k, v] of Object.entries(props)) { if (k === 'class') n.className = v; else if (k.startsWith('on')) n.addEventListener(k.slice(2), v); else n.setAttribute(k, v) }
+  for (const k of kids.flat()) if (k != null && k !== false) n.append(k instanceof Node ? k : String(k))
+  return n
+}
+const fmt = d => d ? new Date(d).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' }) : ''
+const fmtTime = d => d ? new Date(d).toLocaleString('en-IN', { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' }) : ''
+function toast(text) { const t = el('div', { class: 'toast', role: 'status' }, text); document.body.append(t); setTimeout(() => t.remove(), 2400) }
+function state(k) {
+  if (k.status !== 'active') return { id: 'off', label: 'Switched off' }
+  if (k.expires_at && new Date(k.expires_at) <= Date.now()) return { id: 'ended', label: 'Ended' }
+  if (k.activated_at) return { id: 'use', label: 'In use' }
+  return { id: 'new', label: 'Not used yet' }
+}
+const daysLeft = k => k.expires_at ? Math.max(0, Math.ceil((new Date(k.expires_at) - Date.now()) / 86400000)) : null
+const matches = (q, ...parts) => !q || parts.join(' ').toLowerCase().includes(q)
+
+// ---- load + draw
+async function load() {
+  $('#refresh').disabled = true
+  try {
+    data = await call('admin_overview')
+    data.device = Object.fromEntries((data.activations || []).map(a => [a.key, a]))
+    data.byKey = Object.fromEntries((data.keys || []).map(k => [k.key, k]))
+    data.reqByKey = Object.fromEntries((data.requests || []).map(r => [r.key, r]))
+    $('#signin').hidden = true; $('#app').hidden = false
+    $('#who').textContent = data.admin
+    draw()
+  } catch (err) { if (!/signed out|not admin/.test(err.message)) toast(err.message) }
+  finally { $('#refresh').disabled = false }
+}
+$('#refresh').addEventListener('click', load)
+
+function draw() {
+  const keys = data.keys || []
+  const count = id => keys.filter(k => state(k).id === id).length
+  const given = keys.filter(k => k.source === 'website' || state(k).id !== 'new').length
+  $('#stats').replaceChildren(
+    ...[[count('use'), 'In use now'], [count('new'), 'Not used yet'], [(data.requests || []).length, 'Given on the website'],
+      [(data.asks || []).filter(a => a.status === 'open').length, 'Requests waiting for you'], [(data.feedback || []).length, 'Feedback messages']]
+      .map(([n, label]) => el('div', { class: 'stat' }, el('b', {}, n), el('span', {}, label))))
+  const ns = document.querySelectorAll('[role=tab] .n')
+  ;[keys.length, (data.asks || []).filter(a => a.status === 'open').length, (data.requests || []).length, (data.feedback || []).length, (data.signups || []).length].forEach((n, i) => { ns[i].textContent = n })
+  drawKeys(); drawAsks(); drawRequests(); drawFeedback(); drawSignups()
+}
+
+function drawKeys() {
+  const q = $('#key-search').value.trim().toLowerCase(), f = $('#key-filter').value
+  const rows = (data.keys || []).filter(k => {
+    const s = state(k).id, d = data.device[k.key] || {}, r = data.reqByKey[k.key] || {}
+    if (f === 'website' && k.source !== 'website') return false
+    if (f === 'manual' && (k.source === 'website' || k.source === 'request')) return false
+    if (f === 'request' && k.source !== 'request') return false
+    if (['use', 'new', 'ended', 'off'].includes(f) && s !== f) return false
+    return matches(q, k.key, k.tester_name, k.email, k.notes, d.device_name, r.phone)
+  })
+  const body = $('#keys-body')
+  if (!rows.length) { body.replaceChildren(el('tr', {}, el('td', { colspan: 8, class: 'empty' }, 'No passkeys match.'))); return }
+  body.replaceChildren(...rows.map(k => {
+    const s = state(k), d = data.device[k.key], left = daysLeft(k), r = data.reqByKey[k.key]
+    const nameCell = el('td', {}, k.tester_name || '', el('span', { class: 'sub' }, [k.email, r?.phone].filter(Boolean).join(' · ')))
+    const edit = el('button', { class: 'btn btn-quiet btn-small', type: 'button', onclick: () => {
+      const input = el('input', { class: 'edit-name', value: k.tester_name || '', maxlength: 80, 'aria-label': 'Name' })
+      const save = async () => {
+        try { await call('admin_update_key', { key: k.key, tester_name: input.value.trim(), notes: k.notes }); k.tester_name = input.value.trim(); drawKeys(); toast('Saved') }
+        catch (err) { toast(err.message) }
+      }
+      input.addEventListener('keydown', e => { if (e.key === 'Enter') save(); if (e.key === 'Escape') drawKeys() })
+      nameCell.replaceChildren(input, ' ', el('button', { class: 'btn btn-primary btn-small', type: 'button', onclick: save }, 'Save'))
+      input.focus()
+    } }, 'Rename')
+    const toggle = el('button', { class: 'btn btn-quiet btn-small' + (k.status === 'active' ? ' btn-danger' : ''), type: 'button', onclick: async e => {
+      const off = k.status === 'active'
+      if (off && !confirm(`Switch off ${k.key}? Poha stops working on that computer the next time it checks.`)) return
+      e.target.disabled = true
+      try { await call('admin_set_status', { key: k.key, status: off ? 'revoked' : 'active' }); k.status = off ? 'revoked' : 'active'; draw(); toast(off ? 'Switched off' : 'Switched on') }
+      catch (err) { toast(err.message); e.target.disabled = false }
+    } }, k.status === 'active' ? 'Switch off' : 'Switch on')
+    const free = d && el('button', { class: 'btn btn-quiet btn-small', type: 'button', title: 'Let this passkey be used on another computer', onclick: async e => {
+      if (!confirm(`Free ${k.key} from ${d.device_name || 'its computer'}? It can then be started on another computer. The 90 days keep counting.`)) return
+      e.target.disabled = true
+      try { await call('admin_reset_device', { key: k.key }); delete data.device[k.key]; drawKeys(); toast('Computer freed') }
+      catch (err) { toast(err.message); e.target.disabled = false }
+    } }, 'Free computer')
+    return el('tr', {},
+      el('td', { class: 'key' }, k.key),
+      nameCell,
+      el('td', {}, el('span', { class: 'pill ' + s.id }, s.label)),
+      el('td', { class: 'date' }, fmt(k.activated_at)),
+      el('td', { class: 'date' }, k.expires_at ? fmt(k.expires_at) : `${k.valid_days || 90} days from start`, left != null && s.id === 'use' ? el('span', { class: 'sub' }, `${left} days left`) : null),
+      el('td', {}, d ? d.device_name || 'Unnamed computer' : '', d ? el('span', { class: 'sub' }, `Last seen ${fmtTime(d.last_seen)}${d.app_version ? ' · v' + d.app_version : ''}`) : null),
+      el('td', {}, ({ website: 'Website', request: 'Request' })[k.source] || 'You'),
+      el('td', { class: 'actions' }, edit, toggle, free || null))
+  }))
+}
+$('#key-search').addEventListener('input', drawKeys)
+$('#key-filter').addEventListener('change', drawKeys)
+
+// someone asked for a passkey with a reason: make one and write them an email, or close it
+function replyMail(a) {
+  const first = (a.name || '').trim().split(/\s+/)[0]
+  const body = [`Hi${first ? ' ' + first : ''},`, '', 'Thanks for your interest in Poha. Here is your beta passkey:', '', a.key, '',
+    '1. Download Poha: https://poha-releases.vercel.app', '2. Install it, open it, paste the passkey and click Start Poha.', '',
+    'It works on one computer for 90 days from the day you first use it.', '', 'If anything goes wrong, use the Feedback page inside Poha.', '', 'Danish'].join('\n')
+  location.href = `mailto:${encodeURIComponent(a.email)}?subject=${encodeURIComponent('Your Poha passkey')}&body=${encodeURIComponent(body)}`
+}
+function drawAsks() {
+  const f = $('#ask-filter').value
+  const rows = (data.asks || []).filter(a => f === 'all' || a.status === f)
+  const pill = { open: ['new', 'Waiting'], given: ['use', 'Passkey sent'], closed: ['off', 'Closed'] }
+  $('#ask-body').replaceChildren(...(rows.length ? rows.map(a => {
+    const [cls, label] = pill[a.status] || pill.open
+    const give = el('button', { class: 'btn btn-primary btn-small', type: 'button', onclick: async e => {
+      e.target.disabled = true
+      try { const j = await call('admin_give_key', { id: a.id }); a.key = j.key; a.status = 'given'; draw(); replyMail(a); load() }
+      catch (err) { toast(err.message); e.target.disabled = false }
+    } }, a.key ? 'Email it again' : 'Give passkey and email')
+    const close = el('button', { class: 'btn btn-quiet btn-small', type: 'button', onclick: async e => {
+      e.target.disabled = true
+      const reopen = a.status !== 'open'
+      try { await call('admin_close_ask', { id: a.id, reopen }); a.status = reopen ? 'open' : 'closed'; draw() }
+      catch (err) { toast(err.message); e.target.disabled = false }
+    } }, a.status === 'open' ? 'Close' : 'Reopen')
+    return el('tr', {},
+      el('td', { class: 'date' }, fmtTime(a.created_at), el('span', { class: 'sub' }, el('span', { class: 'pill ' + cls }, label))),
+      el('td', {}, a.name || '', el('span', { class: 'sub' }, el('a', { href: 'mailto:' + a.email }, a.email)), a.phone ? el('span', { class: 'sub' }, a.phone) : null),
+      el('td', { class: 'msg' }, a.reason),
+      el('td', { class: 'key' }, a.key || ''),
+      el('td', { class: 'actions' }, a.status === 'closed' ? null : (a.key ? el('button', { class: 'btn btn-quiet btn-small', type: 'button', onclick: () => replyMail(a) }, 'Email it again') : give), ' ', close))
+  }) : [el('tr', {}, el('td', { colspan: 5, class: 'empty' }, f === 'open' ? 'No one is waiting for a passkey.' : 'No requests here.'))]))
+}
+$('#ask-filter').addEventListener('change', drawAsks)
+
+function drawRequests() {
+  const q = $('#req-search').value.trim().toLowerCase()
+  const rows = (data.requests || []).filter(r => matches(q, r.name, r.email, r.phone, r.key))
+  $('#req-body').replaceChildren(...(rows.length ? rows.map(r => {
+    const k = data.byKey[r.key], s = k ? state(k) : null
+    return el('tr', {}, el('td', { class: 'date' }, fmtTime(r.created_at)), el('td', {}, r.name), el('td', {}, el('a', { href: 'mailto:' + r.email }, r.email)),
+      el('td', { class: 'num' }, el('a', { href: 'tel:' + r.phone }, r.phone)), el('td', { class: 'key' }, r.key),
+      el('td', {}, s ? el('span', { class: 'pill ' + s.id }, s.label) : ''))
+  }) : [el('tr', {}, el('td', { colspan: 6, class: 'empty' }, 'No one has asked for a passkey on the website yet.'))]))
+}
+$('#req-search').addEventListener('input', drawRequests)
+
+function drawFeedback() {
+  const q = $('#fb-search').value.trim().toLowerCase()
+  const rows = (data.feedback || []).filter(f => matches(q, f.message, f.kind, f.poha_key))
+  $('#fb-body').replaceChildren(...(rows.length ? rows.map(f => el('tr', {},
+    el('td', { class: 'date' }, fmtTime(f.created_at)), el('td', {}, f.kind || ''), el('td', { class: 'msg' }, f.message || ''),
+    el('td', { class: 'key' }, f.poha_key || ''), el('td', { class: 'num' }, (f.app_version || '').replace(/^poha /, '')))) :
+    [el('tr', {}, el('td', { colspan: 5, class: 'empty' }, 'No feedback yet.'))]))
+}
+$('#fb-search').addEventListener('input', drawFeedback)
+
+function drawSignups() {
+  const rows = data.signups || []
+  $('#su-body').replaceChildren(...(rows.length ? rows.map(s => el('tr', {},
+    el('td', { class: 'date' }, fmt(s.created_at)), el('td', {}, s.email), el('td', {}, s.name || ''), el('td', {}, s.role || ''), el('td', { class: 'msg' }, s.note || ''))) :
+    [el('tr', {}, el('td', { colspan: 5, class: 'empty' }, 'No one on the old waiting list.'))]))
+}
+
+// ---- tabs
+document.querySelectorAll('[role=tab]').forEach(t => t.addEventListener('click', () => {
+  document.querySelectorAll('[role=tab]').forEach(x => x.setAttribute('aria-selected', String(x === t)))
+  document.querySelectorAll('[data-panel]').forEach(p => { p.hidden = p.dataset.panel !== t.dataset.tab })
+}))
+
+// ---- make passkeys
+$('#make').addEventListener('submit', async e => {
+  e.preventDefault()
+  const f = e.target, button = f.querySelector('button')
+  button.disabled = true
+  try {
+    const j = await call('admin_new_keys', { label: f.label.value.trim() || 'Manual', count: Number(f.count.value) || 1 })
+    const made = $('#made'); made.hidden = false; made.textContent = j.keys.join('\n')
+    toast(j.keys.length === 1 ? 'Passkey made' : `${j.keys.length} passkeys made`)
+    f.reset(); await load()
+  } catch (err) { toast(err.message) }
+  finally { button.disabled = false }
+})
+
+// ---- CSV
+function csv(rows, cols) {
+  const cell = v => { const s = v == null ? '' : String(v); return /[",\n]/.test(s) || /^[=+\-@]/.test(s) ? '"' + s.replace(/"/g, '""').replace(/^([=+\-@])/, "'$1") + '"' : s }
+  return [cols.map(c => c[0]).join(','), ...rows.map(r => cols.map(c => cell(c[1](r))).join(','))].join('\r\n')
+}
+document.querySelectorAll('[data-export]').forEach(b => b.addEventListener('click', () => {
+  const which = b.dataset.export
+  const sets = {
+    keys: [data.keys, [['Passkey', k => k.key], ['Name', k => k.tester_name], ['Email', k => k.email], ['Phone', k => data.reqByKey[k.key]?.phone], ['Status', k => state(k).label],
+      ['Started', k => k.activated_at], ['Ends', k => k.expires_at], ['Computer', k => data.device[k.key]?.device_name], ['Last seen', k => data.device[k.key]?.last_seen], ['From', k => ({ website: 'Website', request: 'Request' })[k.source] || 'You']]],
+    requests: [data.requests, [['Asked on', r => r.created_at], ['Name', r => r.name], ['Email', r => r.email], ['Phone', r => r.phone], ['Passkey', r => r.key]]],
+    feedback: [data.feedback, [['Sent on', f => f.created_at], ['Kind', f => f.kind], ['Message', f => f.message], ['Passkey', f => f.poha_key], ['Version', f => f.app_version]]],
+    asks: [data.asks, [['Asked on', a => a.created_at], ['Name', a => a.name], ['Email', a => a.email], ['Phone', a => a.phone], ['Reason', a => a.reason], ['Status', a => a.status], ['Passkey', a => a.key]]],
+    signups: [data.signups, [['Joined on', s => s.created_at], ['Email', s => s.email], ['Name', s => s.name], ['Role', s => s.role], ['Note', s => s.note]]],
+  }
+  const [rows, cols] = sets[which]
+  const url = URL.createObjectURL(new Blob(['\ufeff' + csv(rows || [], cols)], { type: 'text/csv' }))
+  const a = el('a', { href: url, download: `poha-${which}-${new Date().toISOString().slice(0, 10)}.csv` }); a.click()
+  setTimeout(() => URL.revokeObjectURL(url), 1000)
+}))
+
+// ---- start
+session().then(s => s ? load() : showSignin())
+</script>
+</body>
+</html>
