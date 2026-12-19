@@ -356,7 +356,7 @@ footer nav { display: flex; gap: 20px; font-weight: 600; } footer nav a { color:
               <label>Phone number <input name="phone" type="tel" autocomplete="tel" required maxlength="30" placeholder="+91 98765 43210"></label>
             </div>
             <label class="hp" aria-hidden="true">Website <input name="website" tabindex="-1" autocomplete="off"></label>
-            <p class="fine">One passkey for each network. We use your details only to run the beta and to contact you about Poha, never for anything else. Ask us any time to remove them.</p>
+            <p class="fine">One passkey per person. We use your details only to run the beta and to contact you about Poha, never for anything else. Ask us any time to remove them.</p>
             <p class="status" role="status" aria-live="polite"></p>
             <div class="actions-row"><button class="btn btn-primary" type="submit">Get my passkey</button><button class="linkish js-ask" type="button">Can’t get a passkey? Ask us</button></div>
           </form>
@@ -368,7 +368,7 @@ footer nav { display: flex; gap: 20px; font-weight: 600; } footer nav a { color:
               <label>Email address <input name="email" type="email" autocomplete="email" required maxlength="160"></label>
             </div>
             <label><span>Phone number <span class="opt">(optional)</span></span> <input name="phone" type="tel" autocomplete="tel" maxlength="30"></label>
-            <label>Why do you need a passkey? <textarea name="reason" rows="3" required maxlength="1000" placeholder="For example: a colleague on the same office network already got one"></textarea></label>
+            <label>Why do you need a passkey? <textarea name="reason" rows="3" required maxlength="1000" placeholder="For example: the form didn’t work for me, or I need Poha on a second computer"></textarea></label>
             <label class="hp" aria-hidden="true">Website <input name="website" tabindex="-1" autocomplete="off"></label>
             <p class="status" role="status" aria-live="polite"></p>
             <div class="actions-row"><button class="btn btn-primary" type="submit">Send request</button><button class="linkish js-back" type="button">Back</button></div>
@@ -554,7 +554,7 @@ form.addEventListener('submit', async e => {
     const j = await r.json().catch(() => ({}))
     if (!j.ok) {
       say(j.reason || 'Something went wrong. Please try again.', j.field)
-      if (j.code === 'network_used') status.append(' ', el('button', { class: 'linkish', type: 'button', onclick: showAsk }, 'Ask us for a passkey'))
+      if (j.code === 'too_many' || j.code === 'network_used') status.append(' ', el('button', { class: 'linkish', type: 'button', onclick: showAsk }, 'Ask us for a passkey'))
       button.disabled = false; button.textContent = 'Get my passkey'; return
     }
     saved = j.key
