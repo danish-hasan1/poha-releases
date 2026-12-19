@@ -7,14 +7,14 @@
 <meta name="description" content="Poha records your calls, writes the summary and action items, and keeps your calendar and tasks in one calm place. The AI runs on your own computer, so your meetings never leave it.">
 <meta property="og:title" content="Poha: private meeting notes for Windows">
 <meta property="og:description" content="Notes, minutes and action items after every call, with the AI on your own computer. Free beta for Windows.">
-<meta property="og:image" content="img/og.png">
+<meta property="og:image" content="https://poha-releases.vercel.app/img/og.png">
 <meta property="og:type" content="website">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#7B5CD6">
-<link rel="icon" href="favicon.png">
-<link rel="preload" href="manrope.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="icon" href="/favicon.png">
+<link rel="preload" href="/manrope.woff2" as="font" type="font/woff2" crossorigin>
 <style>
-@font-face { font-family: "Manrope"; src: url("manrope.woff2") format("woff2"); font-weight: 200 800; font-display: swap; }
+@font-face { font-family: "Manrope"; src: url("/manrope.woff2") format("woff2"); font-weight: 200 800; font-display: swap; }
 :root {
   --paper: #FAF8FE; --mist: #F1ECFB; --lavender: #ECE5FB; --violet: #7B5CD6; --violet-deep: #5B3DB8;
   --ink: #1E1A2E; --muted: #5F5878; --line: #E3DCF3; --mint: #2F8A70; --mint-soft: #E1F3EC; --white: #FFFFFF;
@@ -45,8 +45,7 @@ a:focus-visible, button:focus-visible, input:focus-visible, textarea:focus-visib
 .nav .btn { padding: 10px 16px; font-size: 14.5px; }
 
 /* hero */
-.hero { padding: 72px 0 40px; }
-.hero h1 { margin: 0; font-size: clamp(42px, 6.4vw, 84px); line-height: 0.98; letter-spacing: -0.045em; font-weight: 800; max-width: 14ch; }
+.hero h1 { margin: 0; font-size: clamp(44px, 7vw, 92px); line-height: 0.98; letter-spacing: -0.045em; font-weight: 800; max-width: 14ch; }
 .hero .lede { margin: 26px 0 0; font-size: clamp(18px, 1.6vw, 21px); color: var(--muted); max-width: var(--measure); line-height: 1.55; }
 .hero .actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 32px; }
 .hero .fine { margin: 14px 0 0; font-size: 14px; color: var(--muted); }
@@ -54,12 +53,11 @@ a:focus-visible, button:focus-visible, input:focus-visible, textarea:focus-visib
 /* the signature: a dashed line around what stays on your computer */
 .boundary { position: relative; border: 2px dashed color-mix(in srgb, var(--violet) 45%, transparent); border-radius: 28px; padding: 26px; }
 .boundary-tag { position: absolute; top: -15px; left: 28px; background: var(--paper); padding: 2px 12px; font-size: 14px; font-weight: 700; color: var(--violet-deep); display: inline-flex; align-items: center; gap: 8px; }
-.hero-shot { margin-top: 56px; }
 .window { border-radius: 16px; overflow: hidden; background: var(--white); box-shadow: 0 40px 80px -40px rgba(42, 31, 74, .45), 0 0 0 1px var(--line); }
 
 /* sections */
 section { scroll-margin-top: 80px; }
-.section { padding: 112px 0 0; }
+.section { padding: 104px 0 0; }
 .section h2, .privacy h2 { margin: 0; font-size: clamp(32px, 4vw, 52px); line-height: 1.04; letter-spacing: -0.035em; font-weight: 800; max-width: 18ch; }
 .section .intro, .privacy .intro { margin: 18px 0 0; color: var(--muted); font-size: 19px; max-width: var(--measure); }
 
@@ -71,8 +69,8 @@ section { scroll-margin-top: 80px; }
 .steps p { margin: 0; color: var(--muted); }
 
 /* features: text beside the real screen */
-.feature { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 56px; align-items: center; margin-top: 88px; }
-.feature.flip { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); }
+.feature { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 7fr); gap: 64px; align-items: center; margin-top: 88px; }
+.feature.flip { grid-template-columns: minmax(0, 7fr) minmax(0, 4fr); }
 .feature.flip .feature-text { order: 2; }
 .feature h3 { margin: 0; font-size: clamp(26px, 2.8vw, 36px); line-height: 1.1; letter-spacing: -0.03em; }
 .feature p { margin: 16px 0 0; color: var(--muted); max-width: 30rem; }
@@ -82,7 +80,7 @@ section { scroll-margin-top: 80px; }
 .feature .window { border-radius: 14px; }
 
 /* privacy */
-.privacy { background: var(--ink); color: #F2F0FA; margin-top: 128px; padding: 104px 0; }
+.privacy { background: var(--ink); color: #F2F0FA; margin-top: 136px; padding: 104px 0; }
 .privacy h2 { color: var(--white); }
 .privacy .intro { color: #B9B2D0; }
 .privacy-map { margin-top: 56px; display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 40px; align-items: stretch; }
@@ -134,6 +132,44 @@ footer .wrap { display: grid; grid-template-columns: 1fr auto; gap: 24px; }
 footer p { margin: 0 0 6px; max-width: 46rem; }
 footer nav { display: flex; gap: 20px; font-weight: 600; } footer nav a { color: var(--muted); }
 
+
+/* hero stage: the app sits on a lavender stage, inside the "Your computer" line */
+.hero { padding: 80px 0 0; position: relative; }
+.hero::before { content: ""; position: absolute; inset: 0 0 auto 0; height: 760px; z-index: -1;
+  background: radial-gradient(60% 70% at 85% 10%, color-mix(in srgb, var(--violet) 14%, transparent), transparent 70%),
+              radial-gradient(40% 50% at 5% 30%, color-mix(in srgb, #5FD3B0 12%, transparent), transparent 70%); }
+.hero-grid { display: grid; grid-template-columns: minmax(0, 1fr); }
+.stage { position: relative; margin-top: 64px; padding: 0 0 96px; }
+.stage::before { content: ""; position: absolute; left: 0; right: 0; top: 38%; bottom: 0; background: var(--mist); z-index: -1; }
+.stage .boundary { background: color-mix(in srgb, var(--paper) 70%, transparent); }
+.callout { position: absolute; background: var(--white); border-radius: 14px; box-shadow: 0 18px 40px -18px rgba(42, 31, 74, .45), 0 0 0 1px var(--line); padding: 12px 16px; display: flex; gap: 12px; align-items: center; font-size: 14.5px; }
+.callout b { display: block; font-size: 15px; }
+.callout span { color: var(--muted); font-size: 13.5px; }
+.callout-rec { top: 64px; right: -18px; }
+.callout-rec i { width: 10px; height: 10px; border-radius: 50%; background: #E0464C; box-shadow: 0 0 0 5px color-mix(in srgb, #E0464C 18%, transparent); flex: none; }
+.callout-tray { bottom: 120px; left: -24px; }
+.callout-tray .tick { width: 30px; height: 30px; border-radius: 9px; background: var(--mint-soft); display: grid; place-items: center; color: var(--mint); flex: none; }
+@media (prefers-reduced-motion: no-preference) {
+  .callout { animation: rise .7s cubic-bezier(.2,.8,.2,1) both; }
+  .callout-rec { animation-delay: .5s; } .callout-tray { animation-delay: 1.1s; }
+  .callout-rec i { animation: pulse 1.8s ease-in-out infinite; }
+}
+@keyframes rise { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
+@keyframes pulse { 50% { box-shadow: 0 0 0 9px color-mix(in srgb, #E0464C 8%, transparent); } }
+.works { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 12px; margin-top: 26px; font-size: 14.5px; color: var(--muted); }
+.works b { color: var(--ink); font-weight: 700; margin-right: 4px; }
+.chip { display: inline-flex; align-items: center; gap: 7px; padding: 6px 12px; border-radius: 999px; background: var(--white); border: 1px solid var(--line); color: var(--ink); font-weight: 650; font-size: 14px; }
+.chip svg { color: var(--violet); }
+/* feature pictures on their own lavender panel */
+.shot { background: linear-gradient(160deg, var(--lavender), var(--mist)); border-radius: 24px; padding: 28px 0 0 28px; overflow: hidden; }
+.shot img { border-radius: 12px 0 0 0; box-shadow: 0 24px 50px -30px rgba(42, 31, 74, .55), 0 0 0 1px var(--line); }
+.feature.flip .shot { padding: 28px 28px 0 0; }
+.feature.flip .shot img { border-radius: 0 12px 0 0; }
+.feature-kicker { display: inline-flex; align-items: center; gap: 8px; color: var(--violet-deep); font-weight: 700; font-size: 15px; margin-bottom: 14px; }
+.feature-kicker svg { width: 20px; height: 20px; }
+@media (max-width: 880px) { .callout-rec { right: 8px; top: -18px; } .callout-tray { left: 8px; bottom: 40px; } .stage { padding-bottom: 56px; } .shot { padding: 18px 0 0 18px; } .feature.flip .shot { padding: 18px 18px 0 0; } }
+@media (max-width: 560px) { .callout-rec { display: none; } .callout span { display: none; } .callout { padding: 9px 12px; font-size: 13px; } }
+
 @media (max-width: 880px) {
   .nav ul { display: none; } .nav .btn { margin-left: auto; }
   .steps, .feature, .feature.flip, .privacy-map, .beta, footer .wrap { grid-template-columns: 1fr; }
@@ -176,10 +212,17 @@ footer nav { display: flex; gap: 20px; font-weight: 600; } footer nav a { color:
         <a class="btn btn-quiet" href="#how">See how it works</a>
       </div>
       <p class="fine js-download-note">Free during the beta. Windows 10 or 11, 64-bit, 8 GB of memory.</p>
+      <div class="works"><b>Works with</b><span class="chip">Microsoft Teams</span><span class="chip">Google Meet</span><span class="chip">Zoom</span><span class="chip">Webex</span><span class="chip">Outlook and Google calendars</span></div>
 
-      <div class="boundary hero-shot">
-        <span class="boundary-tag"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg>Your computer</span>
-        <div class="window"><img src="img/today.webp" width="1360" height="680" alt="Poha’s Today screen: the next meeting with Join and take notes buttons, tasks due today, and today’s calendar."></div>
+    </div>
+    <div class="stage">
+      <div class="wrap" style="position:relative">
+        <div class="boundary">
+          <span class="boundary-tag"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg>Your computer</span>
+          <div class="window"><img src="/img/hero.webp" width="1800" height="963" alt="Poha’s Today screen: the next meeting with Join and take notes buttons, tasks due today, and today’s calendar."></div>
+        </div>
+        <div class="callout callout-rec" aria-hidden="true"><i></i><div><b>Taking notes</b><span>Weekly sync, 12:04</span></div></div>
+        <div class="callout callout-tray" aria-hidden="true"><span class="tick"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5 9-10"/></svg></span><div><b>3 action items added</b><span>to your Poha Tray</span></div></div>
       </div>
     </div>
   </section>
@@ -201,29 +244,32 @@ footer nav { display: flex; gap: 20px; font-weight: 600; } footer nav a { color:
 
       <div class="feature">
         <div class="feature-text">
+          <span class="feature-kicker"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/></svg>Notes</span>
           <h3>Notes worth reading</h3>
           <p>A clear summary of what was discussed and decided, with who said what in the transcript. Ask Poha a question about any meeting and it answers from your notes.</p>
           <ul><li>Summary, decisions and next steps</li><li>Full transcript with speaker names</li><li>Ask questions across all your meetings</li></ul>
         </div>
-        <div class="window"><img src="img/notes.webp" width="1360" height="760" loading="lazy" alt="A meeting’s notes in Poha: summary sections, and next steps with who does what."></div>
+        <div class="shot"><img src="/img/notes-c.webp" width="1400" height="1120" loading="lazy" alt="A meeting’s notes in Poha: summary sections, and next steps with who does what."></div>
       </div>
 
       <div class="feature flip">
         <div class="feature-text">
-          <h3>Poha Tray: action items that don’t get lost</h3>
+          <span class="feature-kicker"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M8 12l3 3 5-6"/></svg>Poha Tray</span>
+          <h3>Action items that don’t get lost</h3>
           <p>Every “I’ll send that by Friday” becomes a card. Drag it from This week to To do today, tick it off when it’s done, or open the meeting it came from.</p>
           <ul><li>Filled in by itself after every meeting</li><li>See your tasks, or everyone’s</li><li>Add your own tasks too</li></ul>
         </div>
-        <div class="window"><img src="img/tray.webp" width="1360" height="720" loading="lazy" alt="Poha Tray: a task board with To do today, This week, Later and Done columns, each card linked to its meeting."></div>
+        <div class="shot"><img src="/img/tray-c.webp" width="1500" height="946" loading="lazy" alt="Poha Tray: a task board with To do today, This week, Later and Done columns, each card linked to its meeting."></div>
       </div>
 
       <div class="feature">
         <div class="feature-text">
+          <span class="feature-kicker"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Calendar</span>
           <h3>Your week, one click from every call</h3>
           <p>See the week’s meetings with who’s invited and where they happen. Join, or join and take notes, straight from Poha.</p>
           <ul><li>Works with Outlook and Google calendars</li><li>A reminder before each meeting</li><li>Notes linked to the meeting they belong to</li></ul>
         </div>
-        <div class="window"><img src="img/calendar.webp" width="1360" height="860" loading="lazy" alt="Poha’s Calendar: a week of meetings, each with Join and Take notes buttons."></div>
+        <div class="shot"><img src="/img/calendar-c.webp" width="1500" height="998" loading="lazy" alt="Poha’s Calendar: a week of meetings, each with Join and Take notes buttons."></div>
       </div>
     </div>
   </section>
