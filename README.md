@@ -44,7 +44,10 @@ Copying or downloading a meeting's notes only happens when you click it, and goe
 - Don't share the installer outside the testing group without asking first.
 - You are responsible for following the recording-consent rules that apply to your meetings.
 
-## Open source
+## Open source and credits
+
+Speech-to-text uses Parakeet TDT 0.6B v3 (NVIDIA, CC BY 4.0) and Whisper through whisper.cpp. Speakers are told apart with TitaNet Large (NVIDIA, CC BY 4.0) through sherpa-onnx and ONNX Runtime. Notes and answers use open-weight models (Gemma 4, gpt-oss or Qwen3 families) through llama.cpp.
+
 
 Poha is based on [Yogurt](https://github.com/FrigadeHQ/yogurt) by Frigade, used under the MIT License. Poha is an independent project and is not affiliated with or endorsed by Frigade. Third-party licenses ship inside the app (`resources/licenses`).
 
