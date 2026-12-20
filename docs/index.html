@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Poha: private meeting notes for Windows</title>
-<meta name="description" content="Poha records your calls, writes the summary and action items, and keeps your calendar and tasks in one calm place. The AI runs on your own computer, so your meetings never leave it.">
-<meta property="og:title" content="Poha: private meeting notes for Windows">
-<meta property="og:description" content="Notes, minutes and action items after every call, with the AI on your own computer. Free beta for Windows.">
+<meta name="description" content="Poha listens to your Teams, Meet and Zoom calls and writes the summary, decisions and action items. The AI runs on your own computer, so your meetings are never uploaded.">
+<meta property="og:title" content="Poha: your meetings, written up. Never uploaded.">
+<meta property="og:description" content="Notes, decisions and action items after every call, with the AI on your own computer. Free beta for Windows.">
 <meta property="og:image" content="https://poha-releases.vercel.app/img/og.png">
 <meta property="og:type" content="website">
 <meta name="twitter:card" content="summary_large_image">
@@ -16,337 +16,442 @@
 <style>
 @font-face { font-family: "Manrope"; src: url("/manrope.woff2") format("woff2"); font-weight: 200 800; font-display: swap; }
 :root {
-  --paper: #FAF8FE; --mist: #F1ECFB; --lavender: #ECE5FB; --violet: #7B5CD6; --violet-deep: #5B3DB8;
-  --ink: #1E1A2E; --muted: #5F5878; --line: #E3DCF3; --mint: #2F8A70; --mint-soft: #E1F3EC; --white: #FFFFFF;
-  --measure: 34rem;
+  --paper:#FAF8FE; --mist:#F1ECFB; --lavender:#ECE5FB; --violet:#7B5CD6; --violet-deep:#5B3DB8; --violet-soft:#B49CF5;
+  --ink:#1E1A2E; --ink-2:#2C2644; --body:#4A4362; --muted:#5F5878; --line:#E3DCF3; --mint:#24705B; --mint-bg:#E5F3ED; --white:#fff;
+  --ease: cubic-bezier(.2,.8,.2,1);
 }
 * { box-sizing: border-box; }
 html { scroll-behavior: smooth; }
-@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } *, *::before, *::after { animation: none !important; transition: none !important; } }
-body { margin: 0; background: var(--paper); color: var(--ink); font: 400 17px/1.6 "Manrope", "Segoe UI", system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
-img { display: block; max-width: 100%; height: auto; }
-a { color: var(--violet-deep); }
-a:focus-visible, button:focus-visible, input:focus-visible, textarea:focus-visible, summary:focus-visible { outline: 3px solid color-mix(in srgb, var(--violet) 55%, transparent); outline-offset: 3px; border-radius: 6px; }
-.wrap { width: min(1160px, 100% - 48px); margin-inline: auto; }
-.skip { position: absolute; left: -999px; } .skip:focus { left: 16px; top: 16px; background: var(--white); padding: 8px 12px; z-index: 10; }
+body { margin:0; background:var(--paper); color:var(--ink); font:500 16px/1.55 "Manrope", system-ui, sans-serif; -webkit-font-smoothing:antialiased; overflow-x:hidden; }
+a { color:var(--violet-deep); }
+img, svg { display:block; }
+button, input, textarea { font:inherit; color:inherit; }
+.wrap { max-width:1240px; margin:0 auto; padding:0 32px; }
+h1, h2, h3 { margin:0; font-weight:800; }
+.h2 { font-size:clamp(34px, 4.6vw, 56px); line-height:1.04; letter-spacing:-.045em; max-width:780px; }
+.lede { margin:18px 0 0; max-width:620px; font-size:18px; color:var(--body); }
+.sr { position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap; }
+:focus-visible { outline:3px solid color-mix(in srgb, var(--violet) 55%, transparent); outline-offset:3px; border-radius:6px; }
 
-/* nav */
-.nav { position: sticky; top: 0; z-index: 5; background: color-mix(in srgb, var(--paper) 88%, transparent); backdrop-filter: blur(10px); border-bottom: 1px solid transparent; }
-.nav.scrolled { border-bottom-color: var(--line); }
-.nav .wrap { display: flex; align-items: center; gap: 32px; height: 68px; }
-.brand { display: flex; align-items: center; gap: 9px; text-decoration: none; color: var(--ink); font-weight: 800; font-size: 24px; letter-spacing: -0.04em; }
-.nav ul { display: flex; gap: 26px; list-style: none; margin: 0 0 0 auto; padding: 0; font-size: 15px; font-weight: 600; }
-.nav ul a { color: var(--muted); text-decoration: none; } .nav ul a:hover { color: var(--ink); }
-.btn { display: inline-flex; align-items: center; gap: 9px; border: 0; border-radius: 12px; padding: 13px 20px; font: 700 16px/1 "Manrope", sans-serif; text-decoration: none; cursor: pointer; }
-.btn-primary { background: var(--violet); color: var(--white); box-shadow: 0 8px 20px -10px color-mix(in srgb, var(--violet) 80%, transparent); }
-.btn-primary:hover { background: var(--violet-deep); }
-.btn-quiet { background: transparent; color: var(--ink); border: 1.5px solid var(--line); }
-.btn-quiet:hover { border-color: var(--violet); }
-.nav .btn { padding: 10px 16px; font-size: 14.5px; }
+/* progress + nav */
+.progress { position:fixed; inset:0 0 auto; height:3px; z-index:60; background:linear-gradient(90deg, var(--violet), var(--violet-soft)); transform-origin:0 50%; transform:scaleX(0); }
+.nav { position:sticky; top:0; z-index:50; transition:background .3s, box-shadow .3s, backdrop-filter .3s; }
+.nav.scrolled { background:color-mix(in srgb, var(--paper) 82%, transparent); backdrop-filter:blur(14px) saturate(1.4); box-shadow:0 1px 0 var(--line); }
+.nav .wrap { display:flex; align-items:center; gap:28px; height:76px; }
+.brand { display:flex; align-items:center; gap:9px; text-decoration:none; color:var(--ink); font-weight:800; font-size:24px; letter-spacing:-.04em; }
+.brand svg { transition:transform .5s var(--ease); }
+.brand:hover svg { transform:rotate(-8deg) scale(1.08); }
+.links { display:flex; gap:6px; margin-left:auto; }
+.links a { position:relative; padding:8px 12px; border-radius:10px; color:#3E3752; font-size:15px; font-weight:600; text-decoration:none; transition:color .2s, background .2s; }
+.links a:hover { color:var(--ink); background:var(--mist); }
+.btn { display:inline-flex; align-items:center; justify-content:center; gap:10px; border:0; border-radius:14px; padding:15px 22px; font-size:16px; font-weight:800; text-decoration:none; cursor:pointer; transition:transform .25s var(--ease), box-shadow .25s var(--ease), background .2s; }
+.btn:active { transform:translateY(1px) scale(.98); }
+.btn-primary { background:var(--violet); color:#fff; box-shadow:0 16px 34px -18px var(--violet); }
+.btn-primary:hover { background:var(--violet-deep); color:#fff; transform:translateY(-2px); box-shadow:0 22px 40px -18px var(--violet); }
+.btn-dark { background:var(--ink); color:#fff; padding:11px 18px; font-size:14.5px; border-radius:12px; }
+.btn-dark:hover { color:#fff; transform:translateY(-2px); box-shadow:0 14px 26px -14px rgba(30,26,46,.7); }
+.btn-quiet { background:#fff; border:1px solid var(--line); color:var(--ink); }
+.btn-quiet:hover { color:var(--ink); border-color:var(--violet); transform:translateY(-2px); }
+.btn .arrow { transition:transform .25s var(--ease); }
+.btn:hover .arrow { transform:translateX(4px); }
 
 /* hero */
-.hero h1 { margin: 0; font-size: clamp(44px, 7vw, 92px); line-height: 0.98; letter-spacing: -0.045em; font-weight: 800; max-width: 14ch; }
-.hero .lede { margin: 26px 0 0; font-size: clamp(18px, 1.6vw, 21px); color: var(--muted); max-width: var(--measure); line-height: 1.55; }
-.hero .actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 32px; }
-.hero .fine { margin: 14px 0 0; font-size: 14px; color: var(--muted); }
+.hero { text-align:center; padding-top:48px; }
+.pill { display:inline-flex; align-items:center; gap:8px; padding:7px 14px 7px 8px; border-radius:999px; background:#fff; border:1px solid var(--line); font-size:13.5px; font-weight:700; color:#3E3752; }
+.pill b { white-space:nowrap; padding:3px 9px; border-radius:999px; background:var(--violet); color:#fff; font-size:12px; }
+.hero h1 { margin:26px auto 0; max-width:1000px; font-size:clamp(42px, 7.2vw, 92px); line-height:.98; letter-spacing:-.055em; }
+.hero h1 .accent { color:var(--violet); display:inline-block; }
+.hero .lede { margin:26px auto 0; font-size:19px; max-width:650px; }
+.cta { display:flex; gap:12px; justify-content:center; flex-wrap:wrap; margin-top:32px; }
+.fine { margin:14px 0 0; font-size:13.5px; color:var(--muted); }
+.enter { animation:enter .9s var(--ease) both; animation-delay:var(--d, 0s); }
+@keyframes enter { from { opacity:0; transform:translateY(18px); filter:blur(6px); } }
 
-/* the signature: a dashed line around what stays on your computer */
-.boundary { position: relative; border: 2px dashed color-mix(in srgb, var(--violet) 45%, transparent); border-radius: 28px; padding: 26px; }
-.boundary-tag { position: absolute; top: -15px; left: 28px; background: var(--paper); padding: 2px 12px; font-size: 14px; font-weight: 700; color: var(--violet-deep); display: inline-flex; align-items: center; gap: 8px; }
-.window { border-radius: 16px; overflow: hidden; background: var(--white); box-shadow: 0 40px 80px -40px rgba(42, 31, 74, .45), 0 0 0 1px var(--line); }
+/* product window */
+.stage { position:relative; margin:60px auto 0; max-width:1120px; perspective:1600px; }
+.stage::before { content:""; position:absolute; inset:70px -40px -40px; border-radius:44px; background:var(--lavender); }
+.glow { position:absolute; inset:-80px 10% auto; height:420px; background:radial-gradient(closest-side, color-mix(in srgb, var(--violet-soft) 45%, transparent), transparent); filter:blur(20px); pointer-events:none; }
+.window { position:relative; display:flex; text-align:left; min-height:520px; border-radius:20px; background:var(--paper); border:1px solid #DDD4F2; box-shadow:0 50px 100px -50px rgba(42,31,74,.55); overflow:hidden; transform:rotateX(var(--tilt, 10deg)) scale(var(--zoom, .96)); transform-origin:50% 0; transition:transform .15s linear; }
+.w-side { width:210px; flex:none; background:var(--mist); border-right:1px solid var(--line); padding:18px 12px; display:flex; flex-direction:column; gap:14px; }
+.dots { display:flex; gap:6px; padding:0 4px; } .dots span { width:10px; height:10px; border-radius:50%; background:var(--line); }
+.rec { border-radius:13px; background:var(--ink); color:#fff; overflow:hidden; }
+.rec-top { display:flex; align-items:center; gap:9px; padding:11px 12px; font-size:13px; font-weight:700; }
+.rec-dot { width:9px; height:9px; border-radius:50%; background:#FF6B70; animation:pulse 1.6s infinite; }
+.rec-time { margin-left:auto; font-variant-numeric:tabular-nums; color:#C9C2DD; }
+.rec-row { display:flex; height:30px; border-top:1px solid #ffffff1f; }
+.rec-row > span { flex:1; display:grid; place-items:center; } .rec-row > span + span { border-left:1px solid #ffffff1f; }
+.bars { display:flex !important; align-items:center; justify-content:center; gap:2px; }
+.bars i { width:2px; height:12px; background:var(--violet-soft); border-radius:1px; animation:bar 1s infinite; }
+.bars i:nth-child(2) { animation-delay:.2s } .bars i:nth-child(3) { animation-delay:.4s }
+.w-nav { display:flex; flex-direction:column; gap:2px; font-size:13px; font-weight:600; color:#3E3752; }
+.w-nav span { padding:8px 10px; border-radius:9px; display:flex; } .w-nav .on { background:#fff; color:var(--violet-deep); font-weight:800; }
+.w-nav em { margin-left:auto; padding:0 7px; border-radius:9px; background:#E1D8F8; color:var(--violet-deep); font:800 11px/18px "Manrope"; }
+.w-lock { margin-top:auto; padding:9px 10px; border-radius:10px; background:var(--mint-bg); color:var(--mint); font-size:11.5px; font-weight:700; }
+.w-main { flex:1; min-width:0; padding:30px 34px; display:flex; flex-direction:column; gap:14px; }
+.chips { display:flex; gap:8px; flex-wrap:wrap; font-size:12px; font-weight:700; color:#3E3752; }
+.chips span { padding:4px 10px; border-radius:999px; background:var(--mist); }
+.w-main h2 { font-size:28px; letter-spacing:-.035em; }
+.notes { display:flex; flex-direction:column; gap:10px; font-size:14.5px; color:#2B2540; }
+.notes p { margin:0; }
+.step { opacity:0; transform:translateY(8px); transition:opacity .6s var(--ease), transform .6s var(--ease); }
+.step.on { opacity:1; transform:none; }
+.writing { display:flex; align-items:center; gap:8px; color:var(--violet); font-weight:700; }
+.writing i { width:5px; height:5px; border-radius:50%; background:var(--violet); animation:blink 1.2s infinite; }
+.writing i:nth-child(2) { animation-delay:.2s } .writing i:nth-child(3) { animation-delay:.4s }
+.w-panel { width:280px; flex:none; padding:30px 22px 22px 0; display:flex; flex-direction:column; gap:12px; }
+.card { background:#fff; border:1px solid var(--line); border-radius:15px; padding:14px 16px; display:flex; flex-direction:column; gap:10px; }
+.card-head { display:flex; font-size:13px; font-weight:800; } .card-head span { margin-left:auto; color:var(--violet-deep); font-size:11.5px; }
+.task { display:flex; gap:9px; font-size:13px; line-height:1.35; }
+.task small { display:block; color:var(--muted); font-size:12px; }
+.box { width:15px; height:15px; flex:none; margin-top:1px; border-radius:4px; border:1.5px solid var(--violet); position:relative; transition:background .3s; }
+.task.done .box { background:var(--violet); }
+.task.done .box::after { content:""; position:absolute; left:4px; top:1px; width:4px; height:8px; border:solid #fff; border-width:0 2px 2px 0; transform:rotate(45deg); }
+.task.done b { text-decoration:line-through; color:var(--muted); }
+.zero { margin-top:auto; background:var(--ink); color:#fff; border-radius:15px; padding:16px; }
+.zero p { margin:0; font-size:12px; color:#C9C2DD; } .zero strong { display:block; margin:6px 0 8px; font-size:40px; letter-spacing:-.04em; line-height:1; }
 
-/* sections */
-section { scroll-margin-top: 80px; }
-.section { padding: 104px 0 0; }
-.section h2, .privacy h2 { margin: 0; font-size: clamp(32px, 4vw, 52px); line-height: 1.04; letter-spacing: -0.035em; font-weight: 800; max-width: 18ch; }
-.section .intro, .privacy .intro { margin: 18px 0 0; color: var(--muted); font-size: 19px; max-width: var(--measure); }
+/* marquee */
+.works { margin-top:84px; display:flex; align-items:center; gap:28px; }
+.works > span { flex:none; font-size:14px; font-weight:700; color:var(--muted); }
+.marquee { flex:1; overflow:hidden; mask-image:linear-gradient(90deg, transparent, #000 10%, #000 90%, transparent); }
+.track { display:flex; gap:48px; width:max-content; animation:slide 28s linear infinite; font-size:19px; font-weight:800; color:#6F6888; }
+.track span { white-space:nowrap; transition:color .2s; } .track span:hover { color:var(--violet); }
+.marquee:hover .track { animation-play-state:paused; }
 
-/* how it works: a real sequence */
-.steps { list-style: none; margin: 56px 0 0; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 40px; counter-reset: step; }
-.steps li { counter-increment: step; border-top: 2px solid var(--ink); padding-top: 22px; }
-.steps li::before { content: counter(step); display: block; font-size: 56px; font-weight: 800; letter-spacing: -0.04em; line-height: 1; color: var(--violet); margin-bottom: 18px; }
-.steps h3 { margin: 0 0 8px; font-size: 21px; letter-spacing: -0.02em; }
-.steps p { margin: 0; color: var(--muted); }
+/* reveal on scroll */
+.rv { opacity:0; transform:translateY(34px); transition:opacity .9s var(--ease), transform .9s var(--ease); transition-delay:var(--d, 0s); }
+.rv.in { opacity:1; transform:none; }
+.rv-left { transform:translateX(-34px); } .rv-right { transform:translateX(34px); }
+.rv-zoom { transform:scale(.94); }
 
-/* features: text beside the real screen */
-.feature { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 7fr); gap: 64px; align-items: center; margin-top: 88px; }
-.feature.flip { grid-template-columns: minmax(0, 7fr) minmax(0, 4fr); }
-.feature.flip .feature-text { order: 2; }
-.feature h3 { margin: 0; font-size: clamp(26px, 2.8vw, 36px); line-height: 1.1; letter-spacing: -0.03em; }
-.feature p { margin: 16px 0 0; color: var(--muted); max-width: 30rem; }
-.feature ul { margin: 20px 0 0; padding: 0; list-style: none; display: grid; gap: 10px; }
-.feature li { padding-left: 28px; position: relative; }
-.feature li::before { content: ""; position: absolute; left: 4px; top: .55em; width: 10px; height: 10px; border-radius: 3px; background: var(--violet); transform: rotate(45deg); }
-.feature .window { border-radius: 14px; }
+/* comparison */
+section.block { padding-top:130px; }
+.compare { display:flex; gap:20px; margin-top:44px; flex-wrap:wrap; }
+.panel { flex:1 1 420px; border-radius:26px; padding:32px; transition:transform .4s var(--ease), box-shadow .4s var(--ease); }
+.panel:hover { transform:translateY(-6px); }
+.panel-light { background:#fff; border:1px solid var(--line); } .panel-light:hover { box-shadow:0 30px 60px -40px rgba(42,31,74,.45); }
+.panel-dark { background:var(--ink); color:#fff; } .panel-dark:hover { box-shadow:0 30px 70px -36px rgba(91,61,184,.75); }
+.panel-label { margin:0; font-size:14px; font-weight:800; color:var(--muted); } .panel-dark .panel-label { color:var(--violet-soft); }
+.flow { display:flex; align-items:center; gap:12px; margin-top:28px; }
+.node { padding:14px 16px; border-radius:14px; font-size:14px; font-weight:800; white-space:nowrap; }
+.node-me { background:var(--mist); } .node-them { background:#FBEBD6; color:#8A5A12; }
+.wire { position:relative; flex:1 1 40px; min-width:34px; height:2px; background:repeating-linear-gradient(90deg, #C9BFE3 0 8px, transparent 8px 14px); }
+.wire i { position:absolute; top:-4px; left:0; width:10px; height:10px; border-radius:3px; background:#E8A23C; animation:packet 2.4s linear infinite; }
+.wire i:nth-child(2) { animation-delay:.8s } .wire i:nth-child(3) { animation-delay:1.6s }
+.laptop { position:relative; margin-top:30px; padding:20px 18px 18px; border-radius:18px; border:1.5px dashed #5B4E86; display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
+.laptop > b { position:absolute; top:-11px; left:16px; padding:0 8px; background:var(--ink); font-size:12px; color:var(--violet-soft); }
+.laptop span { padding:10px 12px; border-radius:11px; background:var(--ink-2); font-size:13.5px; font-weight:700; animation:light 4s infinite; animation-delay:var(--d); }
+.laptop em { font-style:normal; color:#6F6492; }
+.list { margin:28px 0 0; padding:0; list-style:none; display:flex; flex-direction:column; gap:12px; font-size:15px; }
+.list li { display:flex; gap:12px; } .list .x { color:#A13041; font-weight:800; } .list .ok { color:#7FD3B6; font-weight:800; }
+.panel-dark .list { color:#E5E0F2; } .panel-light .list { color:#3E3752; }
 
-/* privacy */
-.privacy { background: var(--ink); color: #F2F0FA; margin-top: 136px; padding: 104px 0; }
-.privacy h2 { color: var(--white); }
-.privacy .intro { color: #B9B2D0; }
-.privacy-map { margin-top: 56px; display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 40px; align-items: stretch; }
-.privacy .boundary { border-color: color-mix(in srgb, #B49CF5 60%, transparent); padding: 36px 30px 30px; }
-.privacy .boundary-tag { background: var(--ink); color: #C9B8FF; }
-.inside { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px 20px; }
-.inside li { display: flex; gap: 12px; align-items: flex-start; }
-.inside b { display: block; color: var(--white); font-size: 16.5px; }
-.inside span { color: #B9B2D0; font-size: 15px; line-height: 1.45; }
-.dot { flex: none; width: 10px; height: 10px; border-radius: 50%; background: #5FD3B0; margin-top: 8px; }
-.outside { display: flex; flex-direction: column; justify-content: center; gap: 14px; }
-.outside h3 { margin: 0 0 4px; font-size: 16px; color: #C9B8FF; font-weight: 700; }
-.out { border-left: 2px solid #4A4362; padding: 4px 0 4px 18px; }
-.out b { display: block; color: var(--white); font-size: 16px; }
-.out span { color: #B9B2D0; font-size: 15px; }
-.js-dup[hidden] { display: none; }
-.promises { margin: 56px 0 0; padding: 0; list-style: none; display: flex; flex-wrap: wrap; gap: 12px 36px; font-size: 18px; font-weight: 700; color: var(--white); }
-.promises li { display: flex; align-items: center; gap: 10px; }
+/* how */
+.how { display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); gap:20px; margin-top:44px; }
+.how-card { display:flex; flex-direction:column; gap:18px; }
+.how-art { height:220px; border-radius:24px; padding:24px; display:flex; align-items:center; justify-content:center; overflow:hidden; transition:transform .45s var(--ease), box-shadow .45s var(--ease); }
+.how-card:hover .how-art { transform:translateY(-6px) rotate(-.6deg); box-shadow:0 30px 60px -40px rgba(42,31,74,.55); }
+.art-light { background:var(--lavender); } .art-dark { background:var(--ink); }
+.how-card h3 { font-size:20px; letter-spacing:-.02em; } .how-card p { margin:8px 0 0; font-size:15.5px; color:var(--body); }
+.remind { width:100%; background:#fff; border-radius:16px; padding:16px; box-shadow:0 20px 40px -26px rgba(42,31,74,.5); display:flex; flex-direction:column; gap:10px; animation:float 5s ease-in-out infinite; }
+.remind small { font-size:12px; font-weight:700; color:var(--muted); } .remind b { font-size:16px; }
+.remind div { display:flex; gap:8px; } .remind span { flex:1; padding:9px; border-radius:10px; background:var(--violet); color:#fff; text-align:center; font-size:13px; font-weight:800; } .remind span + span { flex:none; padding:9px 12px; background:#fff; color:var(--ink); border:1px solid var(--line); font-weight:700; }
+.wave { display:flex; align-items:center; gap:5px; height:100%; } .wave i { width:6px; border-radius:3px; background:var(--violet-soft); animation:bar 1.1s ease-in-out infinite; }
+.board { width:100%; height:100%; display:flex; gap:10px; }
+.col { flex:1; background:#F6F3FC; border-radius:14px; padding:10px; display:flex; flex-direction:column; gap:7px; }
+.col b { font-size:11.5px; color:var(--violet-deep); } .col b.grey { color:var(--muted); }
+.ticket { background:#fff; border-radius:9px; padding:8px; font-size:12px; font-weight:700; box-shadow:0 6px 14px -10px rgba(42,31,74,.5); }
+.ticket.drop { animation:drop 4s var(--ease) infinite; }
 
-/* beta */
-.beta { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: 56px; align-items: start; }
-form.signup { background: var(--white); border: 1px solid var(--line); border-radius: 20px; padding: 28px; display: grid; gap: 16px; }
-.signup label { display: grid; gap: 6px; font-weight: 700; font-size: 15px; }
-.signup input, .signup textarea { font: 500 16px/1.4 "Manrope", sans-serif; border: 1.5px solid var(--line); border-radius: 11px; padding: 12px 14px; background: var(--paper); color: var(--ink); }
-.signup input:focus, .signup textarea:focus { border-color: var(--violet); outline: none; box-shadow: 0 0 0 3px color-mix(in srgb, var(--violet) 20%, transparent); }
-.signup .row { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
-.signup .fine { margin: 0; font-size: 13.5px; color: var(--muted); }
-.signup .status { margin: 0; font-weight: 700; }
-.signup .status.ok { color: var(--mint); } .signup .status.err { color: #A13041; }
-.hp { position: absolute; left: -5000px; }
-/* passkey: the form, the key once given, and the dialog it opens in after a download */
-.keybox { background: var(--white); border: 1px solid var(--line); border-radius: 20px; padding: 28px; }
-.keybox form.signup { background: none; border: 0; border-radius: 0; padding: 0; }
-.keybox .result, .keybox .asked { display: grid; gap: 14px; }
-.keybox .asked h3, .keybox .ask h3 { margin: 0; font-size: 22px; letter-spacing: -0.02em; }
-.keybox .asked p { margin: 0; color: var(--muted); }
-.signup .opt { font-weight: 500; color: var(--muted); }
-.keybox [hidden] { display: none !important; }
-.actions-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 18px; }
-.linkish { border: 0; background: none; padding: 4px 0; font: 700 14.5px/1.3 "Manrope", sans-serif; color: var(--violet-deep); cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
-.linkish:focus-visible { outline: 3px solid color-mix(in srgb, var(--violet) 45%, transparent); outline-offset: 2px; border-radius: 4px; }
-.keybox .result h3 { margin: 0; font-size: 22px; letter-spacing: -0.02em; }
-.keybox .result p { margin: 0; color: var(--muted); }
-.keyline { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; padding: 14px 14px 14px 18px; border-radius: 14px; background: var(--lavender); }
-.keyline code { font: 800 clamp(20px, 3.4vw, 26px)/1.1 "Manrope", sans-serif; letter-spacing: 0.06em; color: var(--violet-deep); flex: 1 1 auto; user-select: all; }
-.keyline .btn { padding: 10px 14px; font-size: 14.5px; }
-.keybox .result ol { margin: 0; padding-left: 20px; display: grid; gap: 6px; }
-dialog.keydialog { border: 0; padding: 0; border-radius: 24px; width: min(560px, calc(100vw - 32px)); max-height: calc(100vh - 32px); background: var(--paper); color: var(--ink); box-shadow: 0 40px 80px -30px rgba(42, 31, 74, .55); }
-dialog.keydialog::backdrop { background: rgba(30, 26, 46, .45); }
-.keydialog .head { padding: 26px 28px 0; display: grid; grid-template-columns: 1fr auto; gap: 8px 16px; align-items: start; }
-.keydialog .head h2 { margin: 0; font-size: 26px; letter-spacing: -0.03em; line-height: 1.15; }
-.keydialog .head p { grid-column: 1 / -1; margin: 0; color: var(--muted); }
-.keydialog .close { border: 0; background: transparent; width: 36px; height: 36px; border-radius: 10px; cursor: pointer; color: var(--muted); font-size: 22px; line-height: 1; }
-.keydialog .close:hover { background: var(--mist); color: var(--ink); }
-.keydialog .slot { padding: 18px 16px 16px; }
-.keydialog .keybox { border: 0; padding: 12px 12px 8px; background: none; }
-.btn:focus-visible, .keydialog .close:focus-visible { outline: 3px solid color-mix(in srgb, var(--violet) 45%, transparent); outline-offset: 2px; }
-.beta-points { margin: 28px 0 0; padding: 0; list-style: none; display: grid; gap: 14px; }
-.beta-points li { display: flex; gap: 12px; } .beta-points li::before { content: ""; flex: none; width: 22px; height: 22px; border-radius: 7px; background: var(--lavender) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%235B3DB8' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12l5 5 9-10'/%3E%3C/svg%3E") center/14px no-repeat; margin-top: 2px; }
+/* bento */
+.bento { display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); gap:18px; margin-top:44px; }
+.tile { position:relative; border-radius:24px; padding:28px; display:flex; flex-direction:column; gap:12px; overflow:hidden; isolation:isolate; transition:transform .4s var(--ease), box-shadow .4s var(--ease); }
+.tile::before { content:""; position:absolute; inset:0; z-index:-1; opacity:0; background:radial-gradient(360px circle at var(--mx, 50%) var(--my, 50%), color-mix(in srgb, var(--violet-soft) 30%, transparent), transparent 60%); transition:opacity .3s; }
+.tile:hover { transform:translateY(-5px); box-shadow:0 30px 60px -42px rgba(42,31,74,.55); } .tile:hover::before { opacity:1; }
+.tile h3 { font-size:22px; letter-spacing:-.02em; } .tile p { margin:0; font-size:15.5px; color:var(--body); }
+.t-white { background:#fff; border:1px solid var(--line); } .t-dark { background:var(--ink); color:#fff; } .t-dark p { color:#D6D0E6; } .t-lav { background:var(--lavender); }
+.t-wide { grid-column:span 2; flex-direction:row; flex-wrap:wrap; align-items:center; gap:28px; }
+.t-wide > div { flex:1 1 240px; }
+.chat { flex:1 1 340px !important; display:flex; flex-direction:column; gap:10px; }
+.q { align-self:flex-end; padding:10px 14px; border-radius:14px 14px 4px 14px; background:var(--violet); color:#fff; font-size:14px; font-weight:600; }
+.a { padding:12px 14px; border-radius:14px 14px 14px 4px; background:#F6F3FC; font-size:14px; line-height:1.5; }
+.a .src { display:inline-block; margin-top:6px; padding:2px 8px; border-radius:7px; background:#fff; border:1px solid var(--line); color:var(--violet-deep); font-size:12px; font-weight:800; }
+.typing::after { content:"▍"; color:var(--violet); animation:blink 1s steps(1) infinite; }
+.faces { display:flex; margin-top:auto; } .faces span { width:42px; height:42px; border-radius:50%; border:3px solid var(--ink); display:grid; place-items:center; font-size:13px; font-weight:800; transition:transform .3s var(--ease); } .faces span + span { margin-left:-10px; }
+.tile:hover .faces span:nth-child(1) { transform:translateY(-4px); } .tile:hover .faces span:nth-child(2) { transform:translateY(-8px); transition-delay:.05s; } .tile:hover .faces span:nth-child(3) { transform:translateY(-4px); transition-delay:.1s; }
+
+/* band */
+.band { margin-top:140px; background:var(--ink); color:#fff; position:relative; overflow:hidden; }
+.band::after { content:""; position:absolute; width:620px; height:620px; right:-180px; top:-220px; border-radius:50%; background:radial-gradient(closest-side, rgba(123,92,214,.45), transparent); pointer-events:none; }
+.band .wrap { padding-top:104px; padding-bottom:104px; display:flex; gap:60px; flex-wrap:wrap; position:relative; z-index:1; }
+.band .h2 { font-size:clamp(34px, 4.6vw, 52px); }
+.band .lede { color:#D6D0E6; }
+.online { flex:1 1 480px; margin:0; padding:0; list-style:none; }
+.online li { display:flex; gap:18px; padding:18px 12px; border-bottom:1px solid #3A3450; border-radius:12px; transition:background .25s, padding .25s; }
+.online li:last-child { border-bottom:0; }
+.online li:hover { background:#ffffff0d; padding-left:18px; }
+.online b { flex:0 0 210px; font-size:16px; } .online span { color:#C9C2DD; font-size:15px; }
+
+/* pass */
+.pass { display:flex; flex-wrap:wrap; border-radius:30px; overflow:hidden; box-shadow:0 40px 80px -50px rgba(42,31,74,.6); }
+.pass-left { flex:1 1 380px; background:var(--violet); color:#fff; padding:44px; display:flex; flex-direction:column; gap:18px; position:relative; overflow:hidden; }
+.pass-left::before { content:""; position:absolute; inset:-40%; background:conic-gradient(from 0deg, transparent, rgba(255,255,255,.14), transparent 30%); animation:spin 9s linear infinite; }
+.pass-left > * { position:relative; }
+.pass-left .label { margin:0; font-size:14px; font-weight:800; color:#E9E1FF; }
+.pass-left h2 { font-size:clamp(36px, 4vw, 48px); line-height:1.02; letter-spacing:-.045em; }
+.facts { display:flex; gap:28px; flex-wrap:wrap; margin-top:auto; font-size:14px; } .facts b { display:block; font-size:22px; letter-spacing:-.02em; }
+.pass-right { flex:1 1 480px; background:#fff; padding:44px; border-left:2px dashed var(--line); position:relative; }
+.pass-right::before, .pass-right::after { content:""; position:absolute; left:-15px; width:28px; height:28px; border-radius:50%; background:var(--paper); }
+.pass-right::before { top:-14px } .pass-right::after { bottom:-14px }
+.pass-right > h3 { font-size:24px; letter-spacing:-.02em; } .pass-right > p { margin:6px 0 20px; color:var(--muted); font-size:15px; }
+.signup { display:flex; flex-direction:column; gap:14px; }
+.signup label { display:flex; flex-direction:column; gap:6px; font-size:13.5px; font-weight:700; }
+.signup .row { display:flex; gap:12px; flex-wrap:wrap; } .signup .row label { flex:1 1 200px; }
+.signup input, .signup textarea { height:48px; padding:0 14px; border-radius:12px; border:1.5px solid var(--line); background:#fff; font-size:15px; font-weight:500; transition:border-color .2s, box-shadow .2s; }
+.signup textarea { height:auto; padding:12px 14px; resize:vertical; }
+.signup input:hover, .signup textarea:hover { border-color:#CFC3F0; }
+.signup input:focus, .signup textarea:focus { outline:none; border-color:var(--violet); box-shadow:0 0 0 4px color-mix(in srgb, var(--violet) 18%, transparent); }
+.signup .fine { margin:0; font-size:12.5px; }
+.signup .opt { font-weight:500; color:var(--muted); }
+.hp { position:absolute; left:-5000px; }
+.status { margin:0; font-size:14px; font-weight:700; } .status.err { color:#A13041; }
+.actions-row { display:flex; flex-wrap:wrap; align-items:center; gap:10px 18px; }
+.linkish { border:0; background:none; padding:4px 0; font-weight:700; font-size:14.5px; color:var(--violet-deep); cursor:pointer; text-decoration:underline; text-underline-offset:3px; }
+.keybox [hidden] { display:none !important; }
+.keybox h3 { font-size:22px; letter-spacing:-.02em; }
+.result, .asked { display:grid; gap:14px; } .result p, .asked p { margin:0; color:var(--muted); }
+.result ol { margin:0; padding-left:20px; display:grid; gap:6px; }
+.keyline { display:flex; align-items:center; gap:10px; flex-wrap:wrap; padding:14px 14px 14px 18px; border-radius:14px; background:var(--lavender); animation:pop .6s var(--ease) both; }
+.keyline code { flex:1 1 auto; font:800 clamp(20px, 3.4vw, 26px)/1.1 "Manrope"; letter-spacing:.06em; color:var(--violet-deep); user-select:all; }
+.keyline .btn { padding:10px 14px; font-size:14.5px; }
+dialog.keydialog { border:0; padding:0; border-radius:24px; width:min(560px, calc(100vw - 32px)); max-height:calc(100vh - 32px); background:var(--paper); color:var(--ink); box-shadow:0 40px 80px -30px rgba(42,31,74,.55); }
+dialog.keydialog[open] { animation:pop .45s var(--ease); }
+dialog.keydialog::backdrop { background:rgba(30,26,46,.45); backdrop-filter:blur(3px); }
+.keydialog .head { padding:26px 28px 0; display:grid; grid-template-columns:1fr auto; gap:8px 16px; }
+.keydialog .head h2 { font-size:26px; letter-spacing:-.03em; } .keydialog .head p { grid-column:1 / -1; margin:0; color:var(--muted); }
+.keydialog .close { border:0; background:transparent; width:38px; height:38px; border-radius:10px; cursor:pointer; color:var(--muted); font-size:22px; transition:background .2s, transform .2s; }
+.keydialog .close:hover { background:var(--mist); color:var(--ink); transform:rotate(90deg); }
+.keydialog .slot { padding:18px 28px 26px; }
 
 /* faq */
-.faq { margin-top: 48px; border-top: 1px solid var(--line); max-width: 52rem; }
-.faq details { border-bottom: 1px solid var(--line); }
-.faq summary { cursor: pointer; list-style: none; padding: 22px 40px 22px 0; font-size: 19px; font-weight: 700; position: relative; letter-spacing: -0.01em; }
-.faq summary::-webkit-details-marker { display: none; }
-.faq summary::after { content: ""; position: absolute; right: 6px; top: 50%; width: 12px; height: 12px; border-right: 2.5px solid var(--violet); border-bottom: 2.5px solid var(--violet); transform: translateY(-70%) rotate(45deg); transition: transform .2s; }
-.faq details[open] summary::after { transform: translateY(-30%) rotate(-135deg); }
-.faq details p { margin: 0 0 22px; color: var(--muted); max-width: 44rem; }
+.faq { display:flex; gap:60px; flex-wrap:wrap; }
+.faq .h2 { flex:1 1 300px; font-size:clamp(34px, 4.6vw, 52px); }
+.faq-list { flex:2 1 560px; }
+details { border-bottom:1px solid var(--line); }
+summary { list-style:none; display:flex; align-items:center; gap:16px; padding:22px 0; font-size:18px; font-weight:800; cursor:pointer; transition:color .2s; }
+summary::-webkit-details-marker { display:none; }
+summary::after { content:"+"; margin-left:auto; width:34px; height:34px; flex:none; border-radius:50%; display:grid; place-items:center; background:var(--mist); color:var(--violet-deep); font-size:20px; transition:transform .35s var(--ease), background .2s; }
+summary:hover { color:var(--violet-deep); } summary:hover::after { background:var(--lavender); }
+details[open] summary::after { transform:rotate(45deg); }
+details p { margin:0 0 22px; font-size:15.5px; color:var(--body); max-width:640px; animation:enter .5s var(--ease) both; }
 
-/* closing + footer */
-.closing { margin-top: 120px; padding: 72px 0; text-align: center; background: var(--mist); }
-.closing h2 { margin: 0 auto; font-size: clamp(32px, 4vw, 52px); letter-spacing: -0.035em; line-height: 1.05; font-weight: 800; max-width: 20ch; }
-.closing .actions { display: flex; justify-content: center; gap: 12px; margin-top: 28px; flex-wrap: wrap; }
-footer { padding: 40px 0 56px; font-size: 14px; color: var(--muted); }
-footer .wrap { display: grid; grid-template-columns: 1fr auto; gap: 24px; }
-footer p { margin: 0 0 6px; max-width: 46rem; }
-footer nav { display: flex; gap: 20px; font-weight: 600; } footer nav a { color: var(--muted); }
+/* final cta + footer */
+.final { margin-top:130px; text-align:center; }
+.final h2 { margin:0 auto; font-size:clamp(40px, 6vw, 76px); line-height:1; letter-spacing:-.05em; max-width:900px; }
+footer .wrap { padding-top:90px; padding-bottom:48px; display:flex; gap:20px; align-items:center; flex-wrap:wrap; font-size:13.5px; color:var(--muted); }
+footer .links-f { margin-left:auto; display:flex; gap:20px; flex-wrap:wrap; } footer a { color:var(--muted); } footer a:hover { color:var(--violet-deep); }
 
+/* keyframes */
+@keyframes pulse { 0%,100% { box-shadow:0 0 0 0 rgba(255,107,112,.55) } 50% { box-shadow:0 0 0 7px rgba(255,107,112,0) } }
+@keyframes bar { 0%,100% { transform:scaleY(.35) } 50% { transform:scaleY(1) } }
+@keyframes blink { 0%,100% { opacity:.25 } 50% { opacity:1 } }
+@keyframes slide { to { transform:translateX(-50%) } }
+@keyframes packet { from { left:0; opacity:0 } 10% { opacity:1 } 90% { opacity:1 } to { left:calc(100% - 10px); opacity:0 } }
+@keyframes light { 0%,100% { background:var(--ink-2); color:#fff } 12%,30% { background:var(--violet); color:#fff } }
+@keyframes float { 0%,100% { transform:translateY(0) } 50% { transform:translateY(-8px) } }
+@keyframes drop { 0%,15% { transform:translate(-120%, -30px) rotate(-6deg); opacity:0 } 35%,85% { transform:none; opacity:1 } 100% { opacity:0 } }
+@keyframes spin { to { transform:rotate(360deg) } }
+@keyframes pop { from { opacity:0; transform:scale(.96) translateY(8px) } }
 
-/* hero stage: the app sits on a lavender stage, inside the "Your computer" line */
-.hero { padding: 80px 0 0; position: relative; }
-.hero::before { content: ""; position: absolute; inset: 0 0 auto 0; height: 760px; z-index: -1;
-  background: radial-gradient(60% 70% at 85% 10%, color-mix(in srgb, var(--violet) 14%, transparent), transparent 70%),
-              radial-gradient(40% 50% at 5% 30%, color-mix(in srgb, #5FD3B0 12%, transparent), transparent 70%); }
-.hero-grid { display: grid; grid-template-columns: minmax(0, 1fr); }
-.stage { position: relative; margin-top: 64px; padding: 0 0 96px; }
-.stage::before { content: ""; position: absolute; left: 0; right: 0; top: 38%; bottom: 0; background: var(--mist); z-index: -1; }
-.stage .boundary { background: color-mix(in srgb, var(--paper) 70%, transparent); }
-.callout { position: absolute; background: var(--white); border-radius: 14px; box-shadow: 0 18px 40px -18px rgba(42, 31, 74, .45), 0 0 0 1px var(--line); padding: 12px 16px; display: flex; gap: 12px; align-items: center; font-size: 14.5px; }
-.callout b { display: block; font-size: 15px; }
-.callout span { color: var(--muted); font-size: 13.5px; }
-.callout-rec { top: 64px; right: -18px; }
-.callout-rec i { width: 10px; height: 10px; border-radius: 50%; background: #E0464C; box-shadow: 0 0 0 5px color-mix(in srgb, #E0464C 18%, transparent); flex: none; }
-.callout-tray { bottom: 120px; left: -24px; }
-.callout-tray .tick { width: 30px; height: 30px; border-radius: 9px; background: var(--mint-soft); display: grid; place-items: center; color: var(--mint); flex: none; }
-@media (prefers-reduced-motion: no-preference) {
-  .callout { animation: rise .7s cubic-bezier(.2,.8,.2,1) both; }
-  .callout-rec { animation-delay: .5s; } .callout-tray { animation-delay: 1.1s; }
-  .callout-rec i { animation: pulse 1.8s ease-in-out infinite; }
+/* responsive */
+@media (max-width:1080px) { .w-panel { display:none; } .bento { grid-template-columns:repeat(2, minmax(0, 1fr)); } }
+@media (max-width:860px) {
+  .wrap { padding:0 20px; } .links { display:none; } .nav .btn-dark { margin-left:auto; }
+  .w-side { display:none; } .window { min-height:440px; } .stage::before { inset:60px -12px -24px; border-radius:30px; }
+  .how { grid-template-columns:1fr; } .bento { grid-template-columns:1fr; } .t-wide { grid-column:auto; }
+  .works { flex-direction:column; align-items:stretch; gap:14px; text-align:center; }
+  section.block { padding-top:96px; } .band { margin-top:110px; } .band .wrap { padding-top:80px; padding-bottom:80px; }
+  .online li { flex-direction:column; gap:4px; } .online b { flex:none; }
+  .pass-left, .pass-right { padding:30px 24px; } .pass-right { border-left:0; border-top:2px dashed var(--line); }
+  .pass-right::before, .pass-right::after { display:none; }
 }
-@keyframes rise { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
-@keyframes pulse { 50% { box-shadow: 0 0 0 9px color-mix(in srgb, #E0464C 8%, transparent); } }
-.works { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 12px; margin-top: 26px; font-size: 14.5px; color: var(--muted); }
-.works b { color: var(--ink); font-weight: 700; margin-right: 4px; }
-.chip { display: inline-flex; align-items: center; gap: 7px; padding: 6px 12px; border-radius: 999px; background: var(--white); border: 1px solid var(--line); color: var(--ink); font-weight: 650; font-size: 14px; }
-.chip svg { color: var(--violet); }
-/* feature pictures on their own lavender panel */
-.shot { background: linear-gradient(160deg, var(--lavender), var(--mist)); border-radius: 24px; padding: 28px 0 0 28px; overflow: hidden; }
-.shot img { border-radius: 12px 0 0 0; box-shadow: 0 24px 50px -30px rgba(42, 31, 74, .55), 0 0 0 1px var(--line); }
-.feature.flip .shot { padding: 28px 28px 0 0; }
-.feature.flip .shot img { border-radius: 0 12px 0 0; }
-.feature-kicker { display: inline-flex; align-items: center; gap: 8px; color: var(--violet-deep); font-weight: 700; font-size: 15px; margin-bottom: 14px; }
-.feature-kicker svg { width: 20px; height: 20px; }
-@media (max-width: 880px) { .callout-rec { right: 8px; top: -18px; } .callout-tray { left: 8px; bottom: 40px; } .stage { padding-bottom: 56px; } .shot { padding: 18px 0 0 18px; } .feature.flip .shot { padding: 18px 18px 0 0; } }
-@media (max-width: 560px) { .callout-rec { display: none; } .callout span { display: none; } .callout { padding: 9px 12px; font-size: 13px; } }
-
-@media (max-width: 880px) {
-  .nav ul { display: none; } .nav .btn { margin-left: auto; }
-  .steps, .feature, .feature.flip, .privacy-map, .beta, footer .wrap { grid-template-columns: 1fr; }
-  .feature.flip .feature-text { order: 0; }
-  .inside { grid-template-columns: 1fr; }
-  .signup .row { grid-template-columns: 1fr; }
-  .boundary { padding: 16px; border-radius: 20px; }
-  .hero { padding-top: 48px; }
+@media (max-width:560px) {
+  .hero { padding-top:28px; } .hero .lede { font-size:17px; } .w-main { padding:22px 20px; } .flow { flex-wrap:wrap; } .wire { min-width:24px; }
+  .btn { width:100%; } .nav .btn-dark, .keyline .btn, .actions-row .btn { width:auto; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior:auto; }
+  *, *::before, *::after { animation:none !important; transition:none !important; }
+  .rv, .step { opacity:1 !important; transform:none !important; } .window { transform:none !important; }
 }
 </style>
 </head>
 <body>
-<a class="skip" href="#main">Skip to content</a>
-<header class="nav" id="top">
+<div class="progress" aria-hidden="true"></div>
+
+<header class="nav">
   <div class="wrap">
-    <a class="brand" href="#top" aria-label="Poha home">
-      <svg width="30" height="30" viewBox="0 0 100 100" aria-hidden="true"><path fill="#7B5CD6" fill-rule="evenodd" d="M20 10 H80 A14 14 0 0 1 94 24 V60 A14 14 0 0 1 80 74 H44 L24 91 V74 H20 A14 14 0 0 1 6 60 V24 A14 14 0 0 1 20 10 Z M26 30 H68 A4 4 0 0 1 68 38 H26 A4 4 0 0 1 26 30 Z M26 46 H50 A4 4 0 0 1 50 54 H26 A4 4 0 0 1 26 46 Z M64 50 A6 6 0 1 0 76 50 A6 6 0 1 0 64 50 Z"/></svg>
-      poha
+    <a href="/" class="brand" aria-label="Poha home">
+      <svg width="30" height="30" viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="3" width="20" height="15" rx="5" fill="#7B5CD6"/><path d="M7 18l-2 4 6-4" fill="#7B5CD6"/><rect x="7" y="8" width="10" height="2" rx="1" fill="#fff"/><rect x="7" y="12" width="6" height="2" rx="1" fill="#fff"/></svg>poha
     </a>
-    <ul>
-      <li><a href="#how">How it works</a></li>
-      <li><a href="#features">Features</a></li>
-      <li><a href="#privacy">Privacy</a></li>
-      <li><a href="#faq">FAQ</a></li>
-    </ul>
-    <a class="btn btn-primary js-download" href="#beta">Download for Windows</a>
+    <nav class="links" aria-label="Main">
+      <a href="#private">Privacy</a><a href="#how">How it works</a><a href="#features">Features</a><a href="#faq">FAQ</a>
+    </nav>
+    <a href="#beta" class="btn btn-dark js-getkey">Get the beta</a>
   </div>
 </header>
 
-<main id="main">
-  <section class="hero">
-    <div class="wrap">
-      <h1>Meeting notes that never leave your laptop.</h1>
-      <p class="lede">Poha listens to your calls, then writes the summary, the minutes and everyone’s action items. Your calendar and tasks sit beside them. The AI runs on your own computer, so nothing is uploaded.</p>
-      <div class="actions">
-        <a class="btn btn-primary js-download" href="#beta">
-          <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M3 5.5l7.5-1v7H3zm0 13l7.5 1v-7H3zm8.5 1.1l9.5 1.4v-8.5h-9.5zm0-15.2v7.1H21V3z"/></svg>
-          <span class="js-download-label">Download for Windows</span>
-        </a>
-        <a class="btn btn-quiet" href="#how">See how it works</a>
-      </div>
-      <p class="fine js-download-note">Free during the beta, with a passkey from us. Windows 10 or 11, 64-bit, 8 GB of memory.</p>
-      <div class="works"><b>Works with</b><span class="chip">Microsoft Teams</span><span class="chip">Google Meet</span><span class="chip">Zoom</span><span class="chip">Webex</span><span class="chip">Outlook and Google calendars</span></div>
+<main>
+<section class="hero wrap">
+  <p class="pill enter"><b>Free beta</b>The AI note-taker that runs on your own laptop</p>
+  <h1 class="enter" style="--d:.08s">Your meetings, written up. <span class="accent">Never uploaded.</span></h1>
+  <p class="lede enter" style="--d:.16s">Poha listens to your Teams, Meet and Zoom calls, then writes the summary, the decisions and everyone’s action items. All of it happens on your computer. Nothing goes to a cloud.</p>
+  <div class="cta enter" style="--d:.24s">
+    <a href="#beta" class="btn btn-primary js-download"><svg width="17" height="17" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5.5l7.5-1v7H3zM11.5 4.3L21 3v8.5h-9.5zM3 12.5h7.5v7L3 18.5zM11.5 12.5H21V21l-9.5-1.3z" fill="#fff"/></svg><span class="js-download-label">Download for Windows</span></a>
+    <a href="#how" class="btn btn-quiet">See how it works <span class="arrow" aria-hidden="true">→</span></a>
+  </div>
+  <p class="fine enter js-download-note" style="--d:.3s">Windows 10 or 11 · Works without a graphics card · Free 90-day beta passkey</p>
 
-    </div>
-    <div class="stage">
-      <div class="wrap" style="position:relative">
-        <div class="boundary">
-          <span class="boundary-tag"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg>Your computer</span>
-          <div class="window"><img src="/img/hero.webp" width="1800" height="963" alt="Poha’s Today screen: the next meeting with Join and take notes buttons, tasks due today, and today’s calendar."></div>
+  <div class="stage enter" style="--d:.36s">
+    <div class="glow" aria-hidden="true"></div>
+    <div class="window" id="demo" role="img" aria-label="Poha writing a meeting’s summary and action items while the call is recorded, with nothing sent to the cloud">
+      <div class="w-side" aria-hidden="true">
+        <div class="dots"><span></span><span></span><span></span></div>
+        <div class="rec">
+          <div class="rec-top"><span class="rec-dot"></span>Recording<span class="rec-time js-timer">24:18</span></div>
+          <div class="rec-row"><span class="bars"><i></i><i></i><i></i></span><span><svg width="10" height="11" viewBox="0 0 10 11"><rect width="3" height="11" fill="#fff"/><rect x="7" width="3" height="11" fill="#fff"/></svg></span><span><svg width="9" height="9"><rect width="9" height="9" rx="2" fill="#fff"/></svg></span></div>
         </div>
-        <div class="callout callout-rec" aria-hidden="true"><i></i><div><b>Taking notes</b><span>Weekly sync, 12:04</span></div></div>
-        <div class="callout callout-tray" aria-hidden="true"><span class="tick"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5 9-10"/></svg></span><div><b>3 action items added</b><span>to your Poha Tray</span></div></div>
+        <div class="w-nav"><span>Today</span><span class="on">Meetings</span><span>Poha Tray<em class="js-count">0</em></span><span>Calendar</span><span>Ask</span></div>
+        <div class="w-lock">Everything stays on this PC</div>
       </div>
-    </div>
-  </section>
-
-  <section class="section" id="how">
-    <div class="wrap">
-      <h2>From calendar to minutes, without lifting a pen.</h2>
-      <ol class="steps">
-        <li><h3>Connect your calendar</h3><p>Paste the private link of your Outlook or Google calendar. Your meetings appear in Poha with a Join button.</p></li>
-        <li><h3>Join the call</h3><p>A reminder pops up before each meeting. Join with one click and Poha starts listening when the call does, on Teams, Meet, Zoom or Webex.</p></li>
-        <li><h3>Read the notes</h3><p>When the call ends, the summary, decisions and next steps are ready, and the action items are already on your task board.</p></li>
-      </ol>
-    </div>
-  </section>
-
-  <section class="section" id="features">
-    <div class="wrap">
-      <h2>Everything after the meeting, in one place.</h2>
-
-      <div class="feature">
-        <div class="feature-text">
-          <span class="feature-kicker"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/></svg>Notes</span>
-          <h3>Notes worth reading</h3>
-          <p>A clear summary of what was discussed and decided, with who said what in the transcript. Ask Poha a question about any meeting and it answers from your notes.</p>
-          <ul><li>Summary, decisions and next steps</li><li>Full transcript with speaker names</li><li>Ask questions across all your meetings</li></ul>
+      <div class="w-main" aria-hidden="true">
+        <div class="chips"><span>Microsoft Teams</span><span>You, Maria, Tom</span></div>
+        <h2>Q1 launch plan</h2>
+        <div class="notes">
+          <p class="step" data-step="1">Launch moves to <b>3 February</b> so support can finish the help articles first.</p>
+          <p class="step" data-step="2" style="font-weight:800;font-size:15px;color:#1E1A2E">Decisions</p>
+          <p class="step" data-step="3" style="padding-left:16px">• Keep the free plan; drop the annual discount banner.</p>
+          <p class="step" data-step="4" style="padding-left:16px">• Email test goes to 5% of users on 27 January.</p>
+          <p class="writing"><i></i><i></i><i></i>Writing as you talk</p>
         </div>
-        <div class="shot"><img src="/img/notes-c.webp" width="1400" height="1120" loading="lazy" alt="A meeting’s notes in Poha: summary sections, and next steps with who does what."></div>
       </div>
-
-      <div class="feature flip">
-        <div class="feature-text">
-          <span class="feature-kicker"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M8 12l3 3 5-6"/></svg>Poha Tray</span>
-          <h3>Action items that don’t get lost</h3>
-          <p>Every “I’ll send that by Friday” becomes a card. Drag it from This week to To do today, tick it off when it’s done, or open the meeting it came from.</p>
-          <ul><li>Filled in by itself after every meeting</li><li>See your tasks, or everyone’s</li><li>Add your own tasks too</li></ul>
+      <div class="w-panel" aria-hidden="true">
+        <div class="card">
+          <div class="card-head">Action items<span>In Poha Tray</span></div>
+          <div class="task step" data-step="5"><span class="box"></span><span><b>Review help articles</b><small>Tom · by Fri 23 Jan</small></span></div>
+          <div class="task step" data-step="6"><span class="box"></span><span><b>Set up the 5% email test</b><small>Maria · by 27 Jan</small></span></div>
+          <div class="task step js-tick" data-step="7"><span class="box"></span><span><b>Remove discount banner</b><small>You · today</small></span></div>
         </div>
-        <div class="shot"><img src="/img/tray-c.webp" width="1500" height="946" loading="lazy" alt="Poha Tray: a task board with To do today, This week, Later and Done columns, each card linked to its meeting."></div>
-      </div>
-
-      <div class="feature">
-        <div class="feature-text">
-          <span class="feature-kicker"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Calendar</span>
-          <h3>Your week, one click from every call</h3>
-          <p>See the week’s meetings with who’s invited and where they happen. Join, or join and take notes, straight from Poha.</p>
-          <ul><li>Works with Outlook and Google calendars</li><li>A reminder before each meeting</li><li>Notes linked to the meeting they belong to</li></ul>
-        </div>
-        <div class="shot"><img src="/img/calendar-c.webp" width="1500" height="998" loading="lazy" alt="Poha’s Calendar: a week of meetings, each with Join and Take notes buttons."></div>
+        <div class="zero"><p>Sent to the cloud this meeting</p><strong>0 KB</strong><p>Speech-to-text and the AI run on this laptop.</p></div>
       </div>
     </div>
-  </section>
+  </div>
 
-  <section class="privacy" id="privacy">
-    <div class="wrap">
-      <h2>Your meetings stay on your computer. Really.</h2>
-      <p class="intro">Most note-takers send your calls to a cloud AI. Poha does the work on your laptop instead. There’s no Poha account, and no copy of your meetings anywhere else.</p>
-      <div class="privacy-map">
-        <div class="boundary">
-          <span class="boundary-tag"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg>Stays on your computer</span>
-          <ul class="inside">
-            <li><i class="dot" aria-hidden="true"></i><div><b>Recordings</b><span>Audio of your calls, kept until you delete it</span></div></li>
-            <li><i class="dot" aria-hidden="true"></i><div><b>Transcripts</b><span>Speech-to-text runs on your computer</span></div></li>
-            <li><i class="dot" aria-hidden="true"></i><div><b>Summaries and minutes</b><span>Written by an AI model on your computer</span></div></li>
-            <li><i class="dot" aria-hidden="true"></i><div><b>Tasks</b><span>Your Poha Tray, saved locally</span></div></li>
-            <li><i class="dot" aria-hidden="true"></i><div><b>People and voices</b><span>Names Poha learns to recognise</span></div></li>
-            <li><i class="dot" aria-hidden="true"></i><div><b>Your calendar link</b><span>Saved on your computer only</span></div></li>
-          </ul>
-        </div>
-        <div class="outside">
-          <h3>When Poha goes online, and why</h3>
-          <div class="out"><b>Checking your beta passkey</b><span>Your passkey and a random ID for this computer, now and then. No meeting data.</span></div>
-          <div class="out"><b>Checking for updates</b><span>A normal download request to GitHub. No meeting data.</span></div>
-          <div class="out"><b>Downloading the AI models</b><span>Once, from Hugging Face, when you first set Poha up.</span></div>
-          <div class="out"><b>Reading your calendar</b><span>From your own calendar provider, using the link you added.</span></div>
-          <div class="out"><b>Sending feedback</b><span>Only what you write, when you press Send. Never your meetings.</span></div>
-          <div class="out"><b>Importing from Granola</b><span>Only if you choose to bring your old notes over.</span></div>
-        </div>
+  <div class="works rv">
+    <span>Works with your calls on</span>
+    <div class="marquee"><div class="track">
+      <span>Microsoft Teams</span><span>Google Meet</span><span>Zoom</span><span>Webex</span><span>Outlook Calendar</span><span>Google Calendar</span><span>Slack huddles</span><span>Any call your laptop can hear</span>
+      <span aria-hidden="true">Microsoft Teams</span><span aria-hidden="true">Google Meet</span><span aria-hidden="true">Zoom</span><span aria-hidden="true">Webex</span><span aria-hidden="true">Outlook Calendar</span><span aria-hidden="true">Google Calendar</span><span aria-hidden="true">Slack huddles</span><span aria-hidden="true">Any call your laptop can hear</span>
+    </div></div>
+  </div>
+</section>
+
+<section id="private" class="block wrap">
+  <h2 class="h2 rv">Where does your meeting go after you hang up?</h2>
+  <p class="lede rv" style="--d:.08s">Most AI note-takers record your call and send it to their servers to be transcribed. Poha keeps the whole job on your machine.</p>
+  <div class="compare">
+    <div class="panel panel-light rv rv-left">
+      <p class="panel-label">Typical cloud note-taker</p>
+      <div class="flow" aria-label="Your laptop sends audio to their servers, then to their AI">
+        <span class="node node-me">Your laptop</span><span class="wire" aria-hidden="true"><i></i><i></i><i></i></span><span class="node node-them">Their servers</span><span class="wire" aria-hidden="true"><i></i><i></i><i></i></span><span class="node node-them">Their AI</span>
       </div>
-      <ul class="promises">
-        <li><i class="dot" aria-hidden="true"></i>No account</li>
-        <li><i class="dot" aria-hidden="true"></i>No tracking or analytics</li>
-        <li><i class="dot" aria-hidden="true"></i>No cloud AI</li>
+      <ul class="list">
+        <li><span class="x" aria-hidden="true">×</span>Your audio is uploaded and stored elsewhere</li>
+        <li><span class="x" aria-hidden="true">×</span>A bot often joins the call as a guest</li>
+        <li><span class="x" aria-hidden="true">×</span>You need an account, and usually a subscription</li>
       </ul>
     </div>
-  </section>
-
-  <section class="section" id="beta">
-    <div class="wrap beta">
-      <div>
-        <h2>Get your passkey.</h2>
-        <p class="intro">Poha is free while it’s in beta. Tell us who you are and you’ll get your personal passkey straight away, right here on the page.</p>
-        <ul class="beta-points">
-          <li>90 days of Poha on one computer, from the day you first use the passkey</li>
-          <li>Free for the whole beta</li>
-          <li>Send problems and ideas straight from the app</li>
-          <li>Your feedback decides what gets built next</li>
-        </ul>
+    <div class="panel panel-dark rv rv-right" style="--d:.1s">
+      <p class="panel-label">Poha</p>
+      <div class="laptop" aria-label="Call audio becomes a transcript, notes and your tasks, all inside your laptop">
+        <b>Your laptop</b>
+        <span style="--d:0s">Call audio</span><em aria-hidden="true">→</em><span style="--d:.9s">Transcript</span><em aria-hidden="true">→</em><span style="--d:1.8s">Notes</span><em aria-hidden="true">→</em><span style="--d:2.7s">Your tasks</span>
       </div>
+      <ul class="list">
+        <li><span class="ok" aria-hidden="true">✓</span>Nothing about the meeting leaves your computer</li>
+        <li><span class="ok" aria-hidden="true">✓</span>No bot in the call: Poha hears your speakers and mic</li>
+        <li><span class="ok" aria-hidden="true">✓</span>No account. Notes are written even with the internet off</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section id="how" class="block wrap">
+  <h2 class="h2 rv">From the invite to the to-do list, without typing a word.</h2>
+  <div class="how">
+    <div class="how-card rv">
+      <div class="how-art art-light" aria-hidden="true"><div class="remind"><small>Starts in 2 minutes</small><b>Client call · Northwind</b><div><span>Join and take notes</span><span>Join</span></div></div></div>
+      <div><h3>A nudge before every call</h3><p>Paste your Outlook or Google calendar link once. Poha reminds you before each meeting, opens the call and starts listening.</p></div>
+    </div>
+    <div class="how-card rv" style="--d:.1s">
+      <div class="how-art art-dark" aria-hidden="true"><div class="wave">
+        <i style="height:40px"></i><i style="height:70px;animation-delay:.12s"></i><i style="height:54px;animation-delay:.24s"></i><i style="height:96px;animation-delay:.36s;background:#7B5CD6"></i><i style="height:62px;animation-delay:.48s"></i><i style="height:34px;animation-delay:.6s"></i><i style="height:80px;animation-delay:.72s;background:#7B5CD6"></i><i style="height:46px;animation-delay:.84s"></i><i style="height:66px;animation-delay:.96s"></i>
+      </div></div>
+      <div><h3>It listens, you talk</h3><p>Poha hears your mic and your speakers, so it works with headphones too. Jot your own notes alongside if you want.</p></div>
+    </div>
+    <div class="how-card rv" style="--d:.2s">
+      <div class="how-art art-light" aria-hidden="true"><div class="board">
+        <div class="col"><b>To do today</b><span class="ticket drop">Send revised quote</span><span class="ticket">Review help articles</span></div>
+        <div class="col"><b class="grey">This week</b><span class="ticket">Set up email test</span></div>
+      </div></div>
+      <div><h3>Notes and tasks, done</h3><p>When you hang up, the summary and decisions are ready, and each action item is already on Poha Tray with who owns it.</p></div>
+    </div>
+  </div>
+</section>
+
+<section id="features" class="block wrap">
+  <h2 class="h2 rv">Everything after the meeting, in one place.</h2>
+  <div class="bento">
+    <div class="tile t-white t-wide rv">
+      <div><h3>Ask your meetings anything</h3><p style="margin-top:10px">“What did we promise Northwind?” Poha answers from your own notes and points to the meeting it came from.</p></div>
+      <div class="chat" aria-hidden="true"><span class="q">What did we promise Northwind?</span><span class="a"><span class="js-type" data-text="Send the revised quote by Thursday, and check whether the setup fee can be waived.">Send the revised quote by Thursday, and check whether the setup fee can be waived.</span><br><span class="src">From: Client call · Northwind</span></span></div>
+    </div>
+    <div class="tile t-dark rv" style="--d:.1s">
+      <h3>Know who said what</h3><p>Add the people in the call and the summary uses their names.</p>
+      <div class="faces" aria-hidden="true"><span style="background:#E1D8F8;color:#5B3DB8">SK</span><span style="background:#DCEFE8;color:#24705B">MR</span><span style="background:#FBEBD6;color:#8A5A12">TB</span></div>
+    </div>
+    <div class="tile t-white rv"><h3>Your day on one screen</h3><p>The next call with a Join button, what’s due today, and notes ready to review.</p></div>
+    <div class="tile t-white rv" style="--d:.1s"><h3>Hear it again</h3><p>The recording plays right beside the transcript, so you can check exactly how something was said.</p></div>
+    <div class="tile t-lav rv" style="--d:.2s"><h3>Coming from Granola?</h3><p>Bring your old notes across in one go, then keep everything on your own laptop.</p></div>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap">
+    <div style="flex:1 1 380px">
+      <h2 class="h2 rv">We’ll tell you every time Poha goes online.</h2>
+      <p class="lede rv" style="--d:.08s">It’s a short list, and none of it is your meetings. The same list is in Poha, under Settings › Privacy and data.</p>
+    </div>
+    <ul class="online">
+      <li class="rv"><b>Checking your passkey</b><span>Your passkey and a random ID for this computer</span></li>
+      <li class="rv" style="--d:.08s"><b>Updates</b><span>A normal download request</span></li>
+      <li class="rv" style="--d:.16s"><b>The AI models</b><span>Downloaded once, when you set Poha up</span></li>
+      <li class="rv" style="--d:.24s"><b>Your calendar</b><span>Only if you add its private link. Read, never changed</span></li>
+      <li class="rv" style="--d:.32s"><b>Feedback</b><span>Only what you write, when you press Send</span></li>
+    </ul>
+  </div>
+</section>
+
+<section id="beta" class="block wrap">
+  <div class="pass rv rv-zoom">
+    <div class="pass-left">
+      <p class="label">Poha beta pass</p>
+      <h2>90 days of Poha,<br>free.</h2>
+      <div class="facts"><span><b>90 days</b>from first use</span><span><b>1 computer</b>per passkey</span><span><b>0 accounts</b>to create</span></div>
+    </div>
+    <div class="pass-right">
+      <h3>Get your passkey now</h3>
+      <p>It appears right here. Paste it into Poha when it opens.</p>
       <div id="keyhome">
         <div class="keybox" id="keybox">
           <form class="signup" id="keyform" novalidate>
@@ -390,7 +495,33 @@ footer nav { display: flex; gap: 20px; font-weight: 600; } footer nav a { color:
         </div>
       </div>
     </div>
-  </section>
+  </div>
+</section>
+
+<section id="faq" class="block wrap faq">
+  <h2 class="h2 rv">Questions</h2>
+  <div class="faq-list rv" style="--d:.08s">
+    <details><summary>Does it need a powerful computer?</summary><p>No. Poha runs on an ordinary Windows laptop with 8 GB of memory, no graphics card needed. Notes can take a few minutes after a long call.</p></details>
+    <details><summary>Does a bot join my calls?</summary><p>No. Poha listens on your computer, the same way you hear the call. Let people know you’re taking notes.</p></details>
+    <details><summary>Why do I need a passkey?</summary><p>The beta is free while we improve Poha. A passkey starts Poha on one computer for 90 days from the day you first use it. Fill in the short form on this page to get yours.</p></details>
+    <details><summary>What does Poha send over the internet?</summary><p>Only the short list above: your passkey check, updates, the one-time model download, your calendar if you add it, and feedback you choose to send. Never your recordings, transcripts, notes or tasks.</p></details>
+    <details><summary>Is there a Mac version?</summary><p>Not yet. Poha is Windows-only for the beta.</p></details>
+  </div>
+</section>
+
+<section class="final wrap">
+  <h2 class="rv">Try it on your next call.</h2>
+  <div class="cta rv" style="--d:.1s"><a href="#beta" class="btn btn-primary js-download"><span class="js-download-label">Download for Windows</span> <span class="arrow" aria-hidden="true">→</span></a></div>
+</section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span class="brand" style="font-size:20px">poha</span>
+    <span>Your meetings stay yours.</span>
+    <span class="links-f"><a href="https://github.com/danish-hasan1/poha-releases">Releases</a><a href="https://github.com/danish-hasan1/poha-releases/blob/main/THIRD_PARTY_NOTICES.md">Open-source credits</a></span>
+  </div>
+</footer>
 
 <dialog class="keydialog" id="keydialog" aria-labelledby="keydialog-title">
   <div class="head">
@@ -401,53 +532,65 @@ footer nav { display: flex; gap: 20px; font-weight: 600; } footer nav a { color:
   <div class="slot"></div>
 </dialog>
 
-  <section class="section" id="faq">
-    <div class="wrap">
-      <h2>Questions</h2>
-      <div class="faq">
-        <details><summary>Why do I need a passkey?</summary><p>The beta is invite-only while we make Poha better. Each passkey starts Poha on one computer for 90 days from the day you first use it. Fill in the short form on this page to get yours. Your passkey is only used to check that you’re a tester: your meetings never leave your computer.</p></details>
-        <details><summary>Is Poha really free?</summary><p>Yes, for the whole beta. A paid plan may come later; beta testers will hear about it first, and nothing you’ve recorded will be locked away.</p></details>
-        <details><summary>Does it work with Teams, Google Meet and Zoom?</summary><p>Yes. Poha records the sound of the call on your computer, so it works with any call app, including Teams, Google Meet, Zoom and Webex. There’s no bot joining your meeting.</p></details>
-        <details><summary>Do I need a powerful laptop?</summary><p>No graphics card is needed. Poha runs on an ordinary Windows 10 or 11 laptop with 8 GB of memory, and uses your graphics chip when it can to go faster. Notes take a little longer on slower machines.</p></details>
-        <details><summary>Which languages does it understand?</summary><p>English works best today, and speech-to-text supports many other languages. Meetings that mix languages may come out less accurate.</p></details>
-        <details><summary>Is it legal to record my meetings?</summary><p>Rules differ by country and state, and some require everyone on a call to agree. Tell people you’re taking notes, and follow the rules where you are.</p></details>
-        <details><summary>Where are my notes stored, and how do I delete them?</summary><p>In your Windows user folder, on your computer only. Delete a meeting in Poha to remove its recording, transcript and notes. Uninstalling Poha and deleting its folder removes everything.</p></details>
-        <details><summary>Is there a Mac or phone version?</summary><p>Not yet. Poha is Windows-only for the beta.</p></details>
-        <details><summary>Windows says “Windows protected your PC”. Is that safe?</summary><p>The beta installer isn’t signed yet, so Windows warns about it. Click More info, then Run anyway. Signed installers come with the full launch.</p></details>
-      </div>
-    </div>
-  </section>
-
-  <section class="closing">
-    <div class="wrap">
-      <h2>Spend the meeting in the meeting.</h2>
-      <div class="actions">
-        <a class="btn btn-primary js-download" href="#beta"><span class="js-download-label">Download for Windows</span></a>
-        <a class="btn btn-quiet js-dup js-getkey" href="#beta">Get a passkey</a>
-      </div>
-    </div>
-  </section>
-</main>
-
-<footer>
-  <div class="wrap">
-    <div>
-      <p>Poha is an independent project by Syed Danish Hasan, based on the open-source Yogurt app by Frigade (MIT License). Not affiliated with Frigade.</p>
-      <p>Speech-to-text: Parakeet and Whisper (via whisper.cpp). Speaker recognition: TitaNet (NVIDIA, CC BY 4.0). Notes: open-weight models via llama.cpp.</p>
-      <p>© 2026 Poha</p>
-    </div>
-    <nav aria-label="Footer">
-      <a href="https://github.com/danish-hasan1/poha-releases#privacy">Privacy</a>
-      <a href="https://github.com/danish-hasan1/poha-releases#tester-terms">Tester terms</a>
-      <a href="https://github.com/danish-hasan1/poha-releases/releases">Releases</a>
-    </nav>
-  </div>
-</footer>
-
 <script>
-// sticky nav border once the page scrolls
-const nav = document.querySelector('.nav')
-addEventListener('scroll', () => nav.classList.toggle('scrolled', scrollY > 8), { passive: true })
+const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches
+
+// nav + reading progress + the product window settling flat as you scroll
+const nav = document.querySelector('.nav'), bar = document.querySelector('.progress'), win = document.getElementById('demo')
+function onScroll() {
+  nav.classList.toggle('scrolled', scrollY > 8)
+  const max = document.documentElement.scrollHeight - innerHeight
+  bar.style.transform = `scaleX(${max > 0 ? scrollY / max : 0})`
+  if (!reduced && win) {
+    const p = Math.min(1, Math.max(0, scrollY / (innerHeight * .55)))
+    win.style.setProperty('--tilt', `${10 * (1 - p)}deg`)
+    win.style.setProperty('--zoom', `${.96 + .04 * p}`)
+  }
+}
+addEventListener('scroll', onScroll, { passive: true }); onScroll()
+
+// reveal on scroll
+const io = new IntersectionObserver(entries => entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target) } }), { rootMargin: '0px 0px -10% 0px' })
+document.querySelectorAll('.rv').forEach(el => reduced ? el.classList.add('in') : io.observe(el))
+
+// the product window: a meeting turning into notes and tasks, on a loop while it's in view
+const steps = [...document.querySelectorAll('#demo .step')], count = document.querySelector('.js-count'), timer = document.querySelector('.js-timer'), tick = document.querySelector('.js-tick')
+let seconds = 24 * 60 + 18, demoTimers = [], demoVisible = true
+function runDemo() {
+  demoTimers.forEach(clearTimeout); demoTimers = []
+  steps.forEach(s => s.classList.remove('on')); tick.classList.remove('done'); count.textContent = '0'
+  steps.forEach((s, i) => demoTimers.push(setTimeout(() => {
+    s.classList.add('on')
+    if (s.classList.contains('task')) count.textContent = String(document.querySelectorAll('#demo .task.on').length)
+  }, 600 + i * 750)))
+  demoTimers.push(setTimeout(() => tick.classList.add('done'), 600 + steps.length * 750 + 700))
+  demoTimers.push(setTimeout(() => demoVisible && runDemo(), 13000))
+}
+if (reduced) { steps.forEach(s => s.classList.add('on')); tick.classList.add('done'); count.textContent = '3' }
+else {
+  new IntersectionObserver(([e]) => { const was = demoVisible; demoVisible = e.isIntersecting; if (demoVisible && !was) runDemo() }, { threshold: .25 }).observe(win)
+  runDemo()
+  setInterval(() => { seconds++; timer.textContent = `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}` }, 1000)
+}
+
+// feature tiles: a soft light follows the pointer
+document.querySelectorAll('.tile').forEach(t => t.addEventListener('pointermove', e => {
+  const r = t.getBoundingClientRect()
+  t.style.setProperty('--mx', `${e.clientX - r.left}px`); t.style.setProperty('--my', `${e.clientY - r.top}px`)
+}))
+
+// the Ask answer types itself out when it scrolls into view
+const typed = document.querySelector('.js-type')
+if (typed && !reduced) {
+  const full = typed.dataset.text; typed.textContent = ''
+  new IntersectionObserver(([e], o) => {
+    if (!e.isIntersecting) return; o.disconnect()
+    typed.classList.add('typing'); let i = 0
+    const step = () => { typed.textContent = full.slice(0, ++i); if (i < full.length) setTimeout(step, 22); else typed.classList.remove('typing') }
+    setTimeout(step, 400)
+  }, { threshold: .6 }).observe(typed)
+}
+
 
 // Download: the installer of the latest release, if one is out; until then the buttons lead to the beta list
 fetch('https://api.github.com/repos/danish-hasan1/poha-releases/releases/latest', { headers: { Accept: 'application/vnd.github+json' } })
@@ -565,6 +708,7 @@ form.addEventListener('submit', async e => {
     button.disabled = false; button.textContent = 'Get my passkey'
   }
 })
+
 </script>
 </body>
 </html>
