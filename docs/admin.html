@@ -134,6 +134,7 @@ main { padding-bottom: 64px; }
           <option value="all">All passkeys</option>
           <option value="use">In use</option>
           <option value="new">Not used yet</option>
+          <option value="quiet">In use, no meeting this week</option>
           <option value="ended">Ended</option>
           <option value="off">Switched off</option>
           <option value="website">From the website</option>
@@ -144,7 +145,7 @@ main { padding-bottom: 64px; }
         <button class="btn btn-quiet" type="button" data-export="keys">Download CSV</button>
       </div>
       <div class="table"><table>
-        <thead><tr><th>Passkey</th><th>Person</th><th>Status</th><th>Started</th><th>Ends</th><th>Computer</th><th>From</th><th></th></tr></thead>
+        <thead><tr><th>Passkey</th><th>Person</th><th>Status</th><th>Meetings</th><th>Started</th><th>Ends</th><th>Computer</th><th>From</th><th></th></tr></thead>
         <tbody id="keys-body"></tbody>
       </table></div>
     </section>
@@ -291,6 +292,7 @@ async function load() {
     data.device = Object.fromEntries((data.activations || []).map(a => [a.key, a]))
     data.byKey = Object.fromEntries((data.keys || []).map(k => [k.key, k]))
     data.reqByKey = Object.fromEntries((data.requests || []).map(r => [r.key, r]))
+    data.use = Object.fromEntries((data.usage || []).map(u => [u.key, u]))
     $('#signin').hidden = true; $('#app').hidden = false
     $('#who').textContent = data.admin
     draw()
@@ -304,7 +306,7 @@ function draw() {
   const count = id => keys.filter(k => state(k).id === id).length
   const given = keys.filter(k => k.source === 'website' || state(k).id !== 'new').length
   $('#stats').replaceChildren(
-    ...[[count('use'), 'In use now'], [count('new'), 'Not used yet'], [(data.requests || []).length, 'Given on the website'],
+    ...[[count('use'), 'In use now'], [(data.usage || []).reduce((n, u) => n + (u.meetings_7d || 0), 0), 'Meetings this week'], [(data.requests || []).length, 'Given on the website'],
       [(data.asks || []).filter(a => a.status === 'open').length, 'Requests waiting for you'], [(data.feedback || []).length, 'Feedback messages']]
       .map(([n, label]) => el('div', { class: 'stat' }, el('b', {}, n), el('span', {}, label))))
   const ns = document.querySelectorAll('[role=tab] .n')
@@ -320,10 +322,11 @@ function drawKeys() {
     if (f === 'manual' && (k.source === 'website' || k.source === 'request')) return false
     if (f === 'request' && k.source !== 'request') return false
     if (['use', 'new', 'ended', 'off'].includes(f) && s !== f) return false
+    if (f === 'quiet' && (s !== 'use' || (data.use[k.key]?.meetings_7d ?? 0) > 0)) return false
     return matches(q, k.key, k.tester_name, k.email, k.notes, d.device_name, r.phone)
   })
   const body = $('#keys-body')
-  if (!rows.length) { body.replaceChildren(el('tr', {}, el('td', { colspan: 8, class: 'empty' }, 'No passkeys match.'))); return }
+  if (!rows.length) { body.replaceChildren(el('tr', {}, el('td', { colspan: 9, class: 'empty' }, 'No passkeys match.'))); return }
   body.replaceChildren(...rows.map(k => {
     const s = state(k), d = data.device[k.key], left = daysLeft(k), r = data.reqByKey[k.key]
     const nameCell = el('td', {}, k.tester_name || '', el('span', { class: 'sub' }, [k.email, r?.phone].filter(Boolean).join(' · ')))
@@ -354,6 +357,7 @@ function drawKeys() {
       el('td', { class: 'key' }, k.key),
       nameCell,
       el('td', {}, el('span', { class: 'pill ' + s.id }, s.label)),
+      el('td', { class: 'num' }, data.use[k.key] ? `${data.use[k.key].meetings}` : (s.id === 'use' ? '0' : ''), data.use[k.key] ? el('span', { class: 'sub' }, `${data.use[k.key].meetings_7d} this week · last ${fmt(data.use[k.key].last_meeting)}`) : null),
       el('td', { class: 'date' }, fmt(k.activated_at)),
       el('td', { class: 'date' }, k.expires_at ? fmt(k.expires_at) : `${k.valid_days || 90} days from start`, left != null && s.id === 'use' ? el('span', { class: 'sub' }, `${left} days left`) : null),
       el('td', {}, d ? d.device_name || 'Unnamed computer' : '', d ? el('span', { class: 'sub' }, `Last seen ${fmtTime(d.last_seen)}${d.app_version ? ' · v' + d.app_version : ''}`) : null),
@@ -456,7 +460,7 @@ function csv(rows, cols) {
 document.querySelectorAll('[data-export]').forEach(b => b.addEventListener('click', () => {
   const which = b.dataset.export
   const sets = {
-    keys: [data.keys, [['Passkey', k => k.key], ['Name', k => k.tester_name], ['Email', k => k.email], ['Phone', k => data.reqByKey[k.key]?.phone], ['Status', k => state(k).label],
+    keys: [data.keys, [['Passkey', k => k.key], ['Name', k => k.tester_name], ['Email', k => k.email], ['Phone', k => data.reqByKey[k.key]?.phone], ['Status', k => state(k).label], ['Meetings', k => data.use[k.key]?.meetings ?? 0], ['Meetings this week', k => data.use[k.key]?.meetings_7d ?? 0], ['Minutes recorded', k => data.use[k.key]?.minutes ?? 0], ['Last meeting', k => data.use[k.key]?.last_meeting],
       ['Started', k => k.activated_at], ['Ends', k => k.expires_at], ['Computer', k => data.device[k.key]?.device_name], ['Last seen', k => data.device[k.key]?.last_seen], ['From', k => ({ website: 'Website', request: 'Request' })[k.source] || 'You']]],
     requests: [data.requests, [['Asked on', r => r.created_at], ['Name', r => r.name], ['Email', r => r.email], ['Phone', r => r.phone], ['Passkey', r => r.key]]],
     feedback: [data.feedback, [['Sent on', f => f.created_at], ['Kind', f => f.kind], ['Message', f => f.message], ['Passkey', f => f.poha_key], ['Version', f => f.app_version]]],

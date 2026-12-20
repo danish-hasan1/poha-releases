@@ -27,6 +27,7 @@ Poha connects to the internet only for these things:
 | What | Where it goes | What is sent |
 | --- | --- | --- |
 | Checking your beta passkey | Poha's beta server (Supabase) | Your passkey, a random ID for this computer (a one-way hash), its name, the Poha version. No meeting data. |
+| Counting your meetings | Poha's beta server (Supabase) | When a meeting's notes are ready: its length in minutes and your passkey. Never its title, words or people. |
 | Checking for updates | GitHub (this repository) | A normal download request. No meeting data. |
 | Downloading the AI models (first run, and when you pick another model) | Hugging Face | A normal download request. No meeting data. |
 | Your calendar, if you add a calendar link (ICS) | The calendar provider you chose | A request for your calendar file. No meeting data. |
