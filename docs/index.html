@@ -294,6 +294,24 @@ footer .links-f { margin-left:auto; display:flex; gap:20px; flex-wrap:wrap; } fo
   *, *::before, *::after { animation:none !important; transition:none !important; }
   .rv, .step { opacity:1 !important; transform:none !important; } .window { transform:none !important; }
 }
+
+/* install guide */
+.install { display:grid; grid-template-columns: 1.1fr .9fr; gap:40px; align-items:center; margin-top:36px; }
+.install-steps { list-style:none; counter-reset:s; margin:0; padding:0; display:grid; gap:14px; }
+.install-steps li { counter-increment:s; display:grid; grid-template-columns:40px 1fr; column-gap:14px; padding:16px 18px; border:1px solid var(--line); border-radius:16px; background:var(--white); }
+.install-steps li::before { content:counter(s); grid-row:span 2; width:32px; height:32px; border-radius:50%; display:grid; place-items:center; background:var(--lavender); color:var(--violet-deep); font-weight:800; }
+.install-steps b { color:var(--ink); font-size:16px; }
+.install-steps span { color:var(--muted); font-size:14.5px; }
+.smartscreen { background:#1F5FA8; color:#fff; border-radius:6px; padding:26px 26px 20px; font-family:"Segoe UI", system-ui, sans-serif; box-shadow:0 24px 60px rgba(30,26,46,.25); transform:rotate(1.5deg); }
+.smartscreen p { margin:0 0 12px; font-size:14px; color:#E6EEF8; }
+.smartscreen .ss-title { font-size:24px; font-weight:300; color:#fff; }
+.smartscreen .ss-more { text-decoration:underline; color:#fff; font-weight:600; outline:2px dashed #FFD66B; outline-offset:4px; display:inline-block; }
+.smartscreen .ss-small { font-size:12.5px; }
+.ss-buttons { display:flex; gap:8px; justify-content:flex-end; margin-top:18px; }
+.ss-buttons span { border:1px solid #fff; padding:6px 16px; font-size:13px; }
+.ss-buttons .ss-run { outline:2px dashed #FFD66B; outline-offset:3px; }
+.install-why { margin:28px 0 0; max-width:720px; color:var(--muted); font-size:15px; }
+@media (max-width: 860px) { .install { grid-template-columns:1fr; } .smartscreen { transform:none; } }
 </style>
 </head>
 <body>
@@ -508,7 +526,7 @@ footer .links-f { margin-left:auto; display:flex; gap:20px; flex-wrap:wrap; } fo
             <h3>Your passkey</h3>
             <div class="keyline"><code class="js-key"></code><button class="btn btn-quiet js-copy" type="button">Copy</button></div>
             <ol>
-              <li>Install Poha and open it.</li>
+              <li>Open the downloaded file. If Windows warns you, click More info, then Run anyway (<a href="#install">see how</a>).</li>
               <li>Paste this passkey and click Start Poha.</li>
             </ol>
             <p>It works on one computer for 90 days from the day you first use it. Keep it somewhere safe.</p>
@@ -520,6 +538,27 @@ footer .links-f { margin-left:auto; display:flex; gap:20px; flex-wrap:wrap; } fo
   </div>
 </section>
 
+<section id="install" class="block wrap">
+  <h2 class="h2 rv">Installing on Windows</h2>
+  <p class="lede rv">Poha is new, so Windows doesn’t know it yet and shows a blue warning the first time. It takes two clicks to get past it.</p>
+  <div class="install rv" style="--d:.08s">
+    <ol class="install-steps">
+      <li><b>Open the file you downloaded</b><span>It’s called Poha-windows-x64 and is in your Downloads folder.</span></li>
+      <li><b>If Windows says “Windows protected your PC”, click More info</b><span>The link is under the message, in small text.</span></li>
+      <li><b>Click Run anyway</b><span>It appears after More info. Poha then installs and opens by itself.</span></li>
+      <li><b>Paste your passkey</b><span>Poha asks for it once. Then it gets the AI models ready, which takes a few minutes the first time.</span></li>
+    </ol>
+    <div class="smartscreen" aria-hidden="true">
+      <p class="ss-title">Windows protected your PC</p>
+      <p>Microsoft Defender SmartScreen prevented an unrecognized app from starting…</p>
+      <p class="ss-more">More info</p>
+      <p class="ss-small">App: Poha-windows-x64.exe<br>Publisher: Unknown publisher</p>
+      <div class="ss-buttons"><span class="ss-run">Run anyway</span><span>Don’t run</span></div>
+    </div>
+  </div>
+  <p class="install-why rv">Why the warning? Windows shows it for apps that aren’t signed with a paid certificate yet. Poha will be signed before its full launch. Only download Poha from this website.</p>
+</section>
+
 <section id="faq" class="block wrap faq">
   <h2 class="h2 rv">Questions</h2>
   <div class="faq-list rv" style="--d:.08s">
@@ -527,6 +566,8 @@ footer .links-f { margin-left:auto; display:flex; gap:20px; flex-wrap:wrap; } fo
     <details><summary>Does a bot join my calls?</summary><p>No. Poha listens on your computer, the same way you hear the call. Let people know you’re taking notes.</p></details>
     <details><summary>Why do I need a passkey?</summary><p>The beta is free while we improve Poha. A passkey starts Poha on one computer for 90 days from the day you first use it. Fill in the short form on this page to get yours.</p></details>
     <details><summary>What does Poha send over the internet?</summary><p>Only the short list above: your passkey check, a count of your meetings and their length, updates, the one-time model download, your calendar if you add it, and feedback you choose to send. Never your recordings, transcripts, notes or tasks.</p></details>
+    <details><summary>Why does Windows warn me when I install it?</summary><p>Windows shows “Windows protected your PC” for new apps that aren’t signed with a paid certificate yet. Click More info, then Run anyway. Poha will be signed before its full launch. <a href="#install">See the steps</a>.</p></details>
+    <details><summary>Can I lock Poha?</summary><p>Yes. Turn on a PIN in Settings › Privacy. Poha then asks for it when it starts, when your computer locks or sleeps, and after the time you choose. For the files themselves, turn on Windows device encryption (BitLocker).</p></details>
     <details><summary>Is there a Mac version?</summary><p>Not yet. Poha is Windows-only for the beta.</p></details>
   </div>
 </section>
