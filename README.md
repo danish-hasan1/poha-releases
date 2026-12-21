@@ -1,6 +1,6 @@
 # Poha (beta)
 
-Poha takes notes for your meetings on Windows: it records the call, writes the transcript, a summary and the action items, and keeps your calendar and tasks in one calm place. The AI runs on your own computer, so there are no API keys, no subscription for the beta, and your meetings never leave your PC.
+Poha takes notes for your meetings on Windows: it records the call, writes the transcript, a summary and the action items, and keeps your calendar and tasks in one calm place. Your recordings and notes stay on your own computer, never on a Poha server. The transcript and notes are written by Groq with your own free API key, or, if you prefer, by AI models on your computer with nothing leaving it.
 
 ## Download
 
@@ -16,10 +16,11 @@ Requirements: Windows 10 or 11 (64-bit), at least 8 GB of memory, and a few GB o
 
 *Draft for the beta. It will be reviewed before the paid launch.*
 
-Poha is built so that your meetings stay on your computer.
+Poha is built so that your meetings are kept on your computer, and go only where you choose.
 
-- **Recordings, transcripts, notes, summaries and tasks are stored only on your PC**, in your Windows user folder (`%APPDATA%\Poha`). They are not uploaded anywhere.
-- **The AI runs on your computer.** Speech-to-text and the notes model run locally. No meeting audio or text is sent to an AI service.
+- **Recordings, transcripts, notes, summaries and tasks are stored only on your PC**, in your Windows user folder (`%APPDATA%\Poha`). Poha has no server that stores them.
+- **Groq writes the transcript and notes, with your own key.** Each meeting's audio, its transcript, and questions you ask about your meetings go to Groq (groq.com) under your own free API key. Groq doesn't train AI on them and doesn't keep them, apart from logs it may hold for up to 30 days to check for abuse ([Groq: your data](https://console.groq.com/docs/your-data)). Your key is stored encrypted with Windows' own protection.
+- **Or keep everything on your computer.** Choose "Use this computer's AI" and speech-to-text and notes run locally (about 6 GB of models). Then no meeting audio or text is sent anywhere.
 - **No analytics or tracking.** Poha does not collect usage statistics, crash reports or telemetry.
 
 Poha connects to the internet only for these things:
@@ -29,7 +30,8 @@ Poha connects to the internet only for these things:
 | Checking your beta passkey | Poha's beta server (Supabase) | Your passkey, a random ID for this computer (a one-way hash), its name, the Poha version. No meeting data. |
 | Counting your meetings | Poha's beta server (Supabase) | When a meeting's notes are ready: its length in minutes and your passkey. Never its title, words or people. |
 | Checking for updates | GitHub (this repository) | A normal download request. No meeting data. |
-| Downloading the AI models (first run, and when you pick another model) | Hugging Face | A normal download request. No meeting data. |
+| Writing your transcripts and notes, if you add a Groq key | Groq (api.groq.com), with your own key | Each meeting's audio, its transcript, and questions you ask about your meetings. |
+| Downloading the AI models, only if you choose this computer's AI | Hugging Face | A normal download request. No meeting data. |
 | Your calendar, if you add a calendar link (ICS) | The calendar provider you chose | A request for your calendar file. No meeting data. |
 | Importing from Granola, only if you choose to | Granola | Your Granola sign-in, to read your own notes. |
 
